@@ -22,6 +22,12 @@ updates:
       # kasane's iiif-viewer has a peer dependency on jotai ^2 (#8)
       - dependency-name: "jotai"
         update-types: ["version-update:semver-major"]
+      # kasane's iiif-viewer 0.1.4 has a peer dependency on three ^0.178 || ^0.186; in 0.x a minor bump
+      # is breaking, so 0.187 fails npm ci (#38, #45). Remove once iiif-viewer accepts the newer three.
+      - dependency-name: "three"
+        update-types: ["version-update:semver-minor"]
+      - dependency-name: "@types/three"
+        update-types: ["version-update:semver-minor"]
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
