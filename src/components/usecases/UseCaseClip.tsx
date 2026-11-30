@@ -1,7 +1,8 @@
 'use client';
 
-// トップのカードの見本。画面に入っている間だけ、短い動画（音なし）をくり返し再生する。
-// 動きを減らす設定（prefers-reduced-motion）の人には、動画を再生せずサムネイルだけを見せる。
+// A card preview on the top page. The still image shows by default; the short muted clip plays
+// only while the pointer is over the card or the card has keyboard focus, so several clips never
+// move at once. Touch screens (no hover) and prefers-reduced-motion users see only the still.
 import { useEffect, useRef } from 'react';
 
 export default function UseCaseClip({ src, poster }: { src: string; poster: string }) {
@@ -9,16 +10,29 @@ export default function UseCaseClip({ src, poster }: { src: string; poster: stri
 
   useEffect(() => {
     const video = ref.current;
-    if (!video || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const io = new IntersectionObserver(
-      ([e]) => {
-        if (e.isIntersecting) video.play().catch(() => {});
-        else video.pause();
-      },
-      { threshold: 0.5 },
-    );
-    io.observe(video);
-    return () => io.disconnect();
+    if (!video) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+    // The whole card (the link around the clip) is the hover / focus target.
+    const card = video.closest('a, li') ?? video;
+    const play = () => {
+      video.play().catch(() => {});
+    };
+    // load() drops the played frames, so the still image comes back.
+    const stop = () => {
+      video.pause();
+      video.load();
+    };
+    card.addEventListener('pointerenter', play);
+    card.addEventListener('pointerleave', stop);
+    card.addEventListener('focusin', play);
+    card.addEventListener('focusout', stop);
+    return () => {
+      card.removeEventListener('pointerenter', play);
+      card.removeEventListener('pointerleave', stop);
+      card.removeEventListener('focusin', play);
+      card.removeEventListener('focusout', stop);
+    };
   }, []);
 
   return (
