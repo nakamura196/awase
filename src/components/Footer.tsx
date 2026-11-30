@@ -22,7 +22,6 @@ export default function Footer() {
         {
           heading: t('screensHeading'),
           links: [
-            { label: t('viewer'), href: '/viewer' },
             { label: t('compare'), href: '/compare' },
             { label: t('dts'), href: '/dts' },
             { label: t('usecases'), href: '/usecases' },

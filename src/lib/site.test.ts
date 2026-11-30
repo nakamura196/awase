@@ -40,7 +40,9 @@ describe('公開 URL', () => {
     const urls = sitemap().map((e) => e.url);
     expect(urls).toHaveLength(LOCALES.length * (PUBLIC_PATHS.length + NEWS.length + USE_CASES.length + RECIPES.length));
     expect(urls).toContain(`${SITE_URL}/ja/`);
-    expect(urls).toContain(`${SITE_URL}/en/viewer/`);
+    expect(urls).toContain(`${SITE_URL}/en/compare/`);
+    // /viewer/ without a text only forwards to the top page, so it is not listed
+    expect(urls).not.toContain(`${SITE_URL}/en/viewer/`);
     expect(urls).toContain(`${SITE_URL}/ja/news/${NEWS[0].id}/`);
     expect(urls).toContain(`${SITE_URL}/ja/usecases/${USE_CASES[0].id}/`);
     expect(urls).toContain(`${SITE_URL}/en/cookbook/${RECIPES[0].id}/`);

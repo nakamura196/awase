@@ -91,10 +91,11 @@ test('読めないときは理由を言い分ける', async ({ page }) => {
   await expect(page.getByTestId('load-error')).toContainText('config.json');
 });
 
-test('入口から見本を開ける', async ({ page }) => {
+test('引数なしの /viewer/ はトップへ移り、トップの欄から本文を開ける', async ({ page }) => {
   await page.goto('/ja/viewer/');
-  await page.getByLabel('TEI の URL').fill(TEI_URL);
-  await page.getByRole('button', { name: '開く' }).click();
+  await expect(page).toHaveURL(/\/ja\/?$/);
+  await page.locator('#home-open-url').fill(TEI_URL);
+  await page.getByTestId('home-open-form').getByRole('button').click();
   await expect(page.getByRole('heading', { level: 1, name: '見本の本文' })).toBeVisible();
 });
 

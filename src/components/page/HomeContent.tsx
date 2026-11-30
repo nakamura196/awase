@@ -15,7 +15,6 @@ import { localizedUrl, type Locale } from '@/lib/locale';
 import { resolveLegacyRedirect } from '@/lib/viewerParams';
 
 const SCREENS = [
-  { key: 'viewer', href: '/viewer', ready: true },
   { key: 'compare', href: '/compare', ready: true },
   { key: 'dts', href: '/dts', ready: true },
 ] as const;
@@ -70,7 +69,7 @@ export default function HomeContent() {
 
           <section className="mb-16">
             <SectionHeading>{t('screens')}</SectionHeading>
-            <div className="grid md:grid-cols-3 gap-5">
+            <div className="grid md:grid-cols-2 gap-5">
               {SCREENS.map((s) => (
                 <Link
                   key={s.key}
