@@ -52,7 +52,8 @@ test('訳の文を押すと、本文の目印から次の目印までが光る',
 });
 
 test('本文を押すと、直前の目印が指す訳の文が光る', async ({ page }) => {
-  await page.goto(`/ja/viewer/?u=${encodeURIComponent(`${BASE}main.xml`)}&u=${encodeURIComponent(`${BASE}sub.xml`)}`);
+  // 押す位置は横書きの組みで決めているので、横書きで開く
+  await page.goto(`/ja/viewer/?u=${encodeURIComponent(`${BASE}main.xml`)}&u=${encodeURIComponent(`${BASE}sub.xml`)}&dir=h`);
   const [main, sub] = [page.getByTestId('text-pane').nth(0), page.getByTestId('text-pane').nth(1)];
   await expect(sub.locator('tei-s#t2')).toBeVisible();
   // 「二つ目の本文。」は t2 の目印の後

@@ -165,7 +165,8 @@ test('縦書きで本文を読み進めると、画像も付いてくる', async
 });
 
 test('横書きで本文を読み進めると、画像も付いてくる。ページ全体は動かない', async ({ page }) => {
-  await open(page);
+  // 日本語の本文は既定で縦書きになるので、横書きを指定する
+  await open(page, '&dir=h');
   const pane = page.getByTestId('text-pane');
   const imageTop = await page.getByTestId('image-pane').evaluate((el) => el.getBoundingClientRect().top);
   // 2 頁の目印を、枠の上端（読み始め）に寄せる

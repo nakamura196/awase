@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { getSources, isVertical, paneShown, resolveLegacyRedirect, togglePane } from './viewerParams';
+import { explicitVertical, getSources, isVertical, paneShown, resolveLegacyRedirect, togglePane } from './viewerParams';
 
 describe('getSources', () => {
   it('u と tei を書いた順に集める', () => {
@@ -23,6 +23,16 @@ describe('getSources', () => {
   });
   it('無ければ空', () => {
     expect(getSources(new URLSearchParams('dir=v'))).toEqual([]);
+  });
+});
+
+describe('explicitVertical', () => {
+  it('URL に指定が無ければ null（TEI から決める）', () => {
+    expect(explicitVertical(new URLSearchParams(''))).toBeNull();
+    expect(explicitVertical(new URLSearchParams('dir=v'))).toBe(true);
+    expect(explicitVertical(new URLSearchParams('dir=h'))).toBe(false);
+    expect(explicitVertical(new URLSearchParams('textDirection=horizontal'))).toBe(false);
+    expect(explicitVertical(new URLSearchParams('dir=x'))).toBeNull();
   });
 });
 

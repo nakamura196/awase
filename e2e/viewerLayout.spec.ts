@@ -16,7 +16,8 @@ test.beforeEach(async ({ page }) => {
   );
 });
 
-const open = (page: import('@playwright/test').Page) => page.goto(`/ja/viewer/?u=${encodeURIComponent(URL_TEI)}`);
+// 枠の高さを見るので横書きで開く（日本語の本文は、dir= が無ければ縦書きになる）
+const open = (page: import('@playwright/test').Page) => page.goto(`/ja/viewer/?u=${encodeURIComponent(URL_TEI)}&dir=h`);
 const pageScroll = (page: import('@playwright/test').Page) =>
   page.evaluate(() => document.documentElement.scrollHeight - window.innerHeight);
 
