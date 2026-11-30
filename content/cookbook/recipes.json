@@ -931,8 +931,8 @@
         "en": "Lines linked to image zones (zone)"
       },
       "summary": {
-        "ja": "facsimile の zone で画像上の矩形を定め、ab や行の @facs でそこに結びます。文を選ぶと画像のその範囲に寄る、という使い方を想定した書き方です。",
-        "en": "A zone in facsimile defines a rectangle on the image, and @facs on ab or a line links text to it, so that choosing a passage can zoom the image to that rectangle."
+        "ja": "facsimile の zone で画像上の矩形を定め、ab や行の @facs でそこに結びます。本文の箇所を選ぶと、画像ペインがその範囲を示します（IIIF の画像なら範囲に寄せ、ふつうの画像なら範囲に枠を描きます）。",
+        "en": "A zone in facsimile defines a rectangle on the image, and @facs on ab or a line links text to it. Choosing a passage shows that rectangle in the image pane (zooming to it for IIIF images, outlining it on plain images)."
       },
       "viewer": {
         "panes": "text,image",
@@ -940,14 +940,17 @@
       },
       "expect": [
         {
-          "selector": "[data-testid=\"place-images\"]"
+          "selector": "[data-testid=\"place-images\"]",
+          "text": "Image of the selected passage"
+        },
+        {
+          "selector": "[data-testid=\"image-pane\"][data-xywh=\"100,100,600,100\"]"
+        },
+        {
+          "selector": "[data-testid=\"place-box\"]"
         }
       ],
-      "status": "unsupported",
-      "note": {
-        "ja": "紙面領域の連動は、app@facs と z-NNN 形式の ID にしか対応していません。一般の @facs=\"#zone\" は読みません。",
-        "en": "Zone linking only works for app@facs and ids of the form z-NNN; a general @facs=\"#zone\" is not read."
-      }
+      "status": "supported"
     },
     {
       "id": "source-doc",

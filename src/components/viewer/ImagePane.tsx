@@ -12,10 +12,12 @@ import { canvasKey, imageSrcs, manifestCanvasIds, matchCanvas, type FacsTarget }
 // IIIF Kasane の画像ビューア（three.js で描く）。サーバでの書き出しでは描けないので、画面の側でだけ読む
 const Viewer = dynamic(() => import('@nakamura196/iiif-viewer').then((m) => m.Viewer), { ssr: false });
 
-/** 異文の箇所の画像（app@facs） */
+/** 選んだ箇所の画像。異文の箇所（app@facs）か、ほかの要素の @facs="#zone" */
 export interface PlaceImages {
-  /** 箇所の番号（一覧の番号） */
+  /** 箇所の番号（異文は一覧の番号、zone は本文で何番目の @facs か） */
   n: number;
+  /** 'zone' なら見出しを「選んだ箇所の画像」にする。無ければ異文の箇所 */
+  kind?: 'app' | 'zone';
   targets: FacsTarget[];
 }
 
@@ -117,6 +119,12 @@ export default function ImagePane({ pages, labels, index, onGo, place, title }: 
     [shown, canvasIds, waiting, placeTarget],
   );
 
+  const placeLabel = place && cur
+    ? place.kind === 'zone'
+      ? t('zoneImage', { index: cur.k + 1, total: place.targets.length })
+      : t('placeImage', { n: place.n, index: cur.k + 1, total: place.targets.length })
+    : '';
+
   const go = (i: number) => {
     // 頁を送ったら、異文の箇所の画像は閉じる
     if (cur) setPlaceState({ ...cur, off: true });
@@ -143,7 +151,7 @@ export default function ImagePane({ pages, labels, index, onGo, place, title }: 
       data-testid="image-pane"
       data-iiif-content={view?.content}
       data-canvas={view?.target?.canvasId}
-      data-xywh={view?.target?.xywh?.join(',')}
+      data-xywh={(view?.target?.xywh ?? (view ? undefined : placeTarget?.region))?.join(',')}
       data-place={placeTarget ? place?.n : undefined}
       link={
         shown && (shown.manifest || shown.image)
@@ -172,12 +180,12 @@ export default function ImagePane({ pages, labels, index, onGo, place, title }: 
           <div className="flex shrink-0 flex-wrap items-center gap-2 border-b border-[var(--ds-border)] px-3 py-1.5 text-sm" data-testid="place-images">
             {cur.off ? (
               <button type="button" onClick={() => setPlaceState({ ...cur, off: false })} className={button}>
-                {t('placeImage', { n: place.n, index: cur.k + 1, total: place.targets.length })}
+                {placeLabel}
               </button>
             ) : (
               <>
                 <span className="font-bold text-[var(--ds-fg)]" aria-live="polite">
-                  {t('placeImage', { n: place.n, index: cur.k + 1, total: place.targets.length })}
+                  {placeLabel}
                 </span>
                 {place.targets.length > 1 && (
                   <>
@@ -220,6 +228,28 @@ export default function ImagePane({ pages, labels, index, onGo, place, title }: 
         />
       ) : waiting ? (
         <p className="p-4 text-sm text-[var(--ds-fg-muted)]">{t('loading')}</p>
+      ) : shown && placeTarget?.region && shown.size && imageSrcs(shown)[0] ? (
+        // IIIF でない画像は切り出せないので、面全体を出し、選んだ範囲に枠を描く
+        <svg
+          viewBox={`0 0 ${shown.size[0]} ${shown.size[1]}`}
+          className="h-full w-full"
+          role="img"
+          aria-label={placeLabel}
+          data-testid="place-box"
+        >
+          <image href={imageSrcs(shown)[0]} width={shown.size[0]} height={shown.size[1]} preserveAspectRatio="none" />
+          <rect
+            x={placeTarget.region[0]}
+            y={placeTarget.region[1]}
+            width={placeTarget.region[2]}
+            height={placeTarget.region[3]}
+            fill="var(--ds-primary)"
+            fillOpacity={0.15}
+            stroke="var(--ds-primary)"
+            strokeWidth={3}
+            vectorEffect="non-scaling-stroke"
+          />
+        </svg>
       ) : shown && imageSrcs(shown)[0] ? (
         // 外の画像を、大きさを決めずにそのまま出す（next/image の最適化は静的書き出しでは使えない）
         // eslint-disable-next-line @next/next/no-img-element

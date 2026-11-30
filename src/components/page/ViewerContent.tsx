@@ -24,11 +24,11 @@ import { useScrollSync } from '@/components/viewer/useScrollSync';
 import { withBasePath } from '@/lib/basePath';
 import { loadSource, TeiLoadError, type LoadError, type ParallelConfig } from '@/lib/tei/load';
 import { summarizeHeader } from '@/lib/tei/header';
-import { facsTargets, pageBreaks, pageTarget, readFacsimile } from '@/lib/tei/facs';
+import { facsId, facsTargets, pageBreaks, pageTarget, readFacsimile, textFacsElements, xmlId } from '@/lib/tei/facs';
 import { getSources, isVertical, paneShown, togglePane } from '@/lib/viewerParams';
 import { readApparatus } from '@/lib/tei/apparatus';
 import { entityId, hasEntitiesData, textEntities } from '@/lib/tei/entities';
-import { textSpeeches } from '@/lib/tei/speech';
+import { speechId, textSpeeches } from '@/lib/tei/speech';
 import { hasMapData, hasTimelineData } from '@/lib/tei/corresp';
 import { hasModelData, readModels } from '@/lib/tei/model3d';
 import { XSL_CATALOG, xslTitle } from '@/lib/xsl/catalog';
@@ -384,6 +384,22 @@ function Column({
     for (const e of apps) {
       const targets = facsTargets(e.facs, map);
       if (targets.length) places.set(e.id, { n: e.n, targets });
+    }
+    // ほかの要素の @facs="#zone"（ab・l・line・seg など、どの要素でも）。本文ペインの部品と同じ id で引けるようにする
+    // （xml:id、無ければ awase-facs-N。固有表現・発話でもある要素は、そちらの id が付くので、その id でも引く）
+    const facsEls = textFacsElements(state.tei);
+    if (facsEls.length) {
+      const entIdx = new Map(textEntities(state.tei).map((el, i) => [el, i + 1]));
+      const spIdx = new Map(textSpeeches(state.tei).map((el, i) => [el, i + 1]));
+      facsEls.forEach((el, i) => {
+        const targets = facsTargets(el.getAttribute('facs'), map).filter((t) => t.region);
+        if (!targets.length) return;
+        const place: PlaceImages = { n: i + 1, kind: 'zone', targets };
+        const ent = entIdx.get(el);
+        const sp = spIdx.get(el);
+        const keys = [xmlId(el), facsId(i + 1), ent ? entityId(ent) : null, sp ? speechId(sp) : null];
+        for (const k of keys) if (k && !places.has(k)) places.set(k, place);
+      });
     }
     for (const [id, entry] of map.entries()) {
       if (!entry.region) continue;

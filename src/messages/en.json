@@ -356,6 +356,7 @@
     "pageIndex": "{index} / {total}",
     "noImage": "No image for this page.",
     "placeImage": "Variant {n} image ({index} / {total})",
+    "zoneImage": "Image of the selected passage ({index} / {total})",
     "prevPlaceImage": "Previous image",
     "nextPlaceImage": "Next image",
     "backToPage": "Back to the page image",
