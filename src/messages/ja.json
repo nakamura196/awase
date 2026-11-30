@@ -11,7 +11,8 @@
     "help": "ヘルプ",
     "news": "お知らせ",
     "english": "English",
-    "japanese": "日本語"
+    "japanese": "日本語",
+    "cookbook": "クックブック"
   },
   "Footer": {
     "title": "Awase",
@@ -32,7 +33,8 @@
     "relatedDts": "DTS（Distributed Text Services）",
     "relatedMusubi": "Musubi（LOD ブラウザ）",
     "relatedSource": "ソースコード（GitHub）",
-    "developers": "中村 覚（東京大学）"
+    "developers": "中村 覚（東京大学）",
+    "cookbook": "クックブック"
   },
   "News": {
     "heading": "お知らせ",
@@ -446,5 +448,22 @@
       "surprise": "驚き",
       "calm": "落ち着き"
     }
+  },
+  "Cookbook": {
+    "title": "クックブック",
+    "lead": "TEI の機能を 1 つずつ、短いダミーの TEI ファイルにしたレシピ集です。TEI ガイドラインの章ごとに並べています。Awase で開くと表示のされ方が、XML を読むと書き方が分かります。実際の資料はユースケースにあります。",
+    "openCatalog": "レシピを DTS カタログとして見る",
+    "details": "詳しく見る",
+    "xml": "TEI/XML",
+    "open": "Awase で開く",
+    "openDts": "DTS カタログで開く",
+    "copyLink": "リンクをコピー",
+    "copied": "コピーしました",
+    "back": "クックブックへ戻る",
+    "source": "TEI のソース",
+    "chapter": "TEI ガイドライン: {code}",
+    "supported": "対応済み",
+    "unsupported": "未対応",
+    "unsupportedNote": "未対応:"
   }
 }

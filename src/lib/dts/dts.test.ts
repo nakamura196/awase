@@ -4,7 +4,7 @@ import path from 'node:path';
 import { parseEntry } from './entry';
 import { parseCollection, parseDublinCore, parseNavigationResource } from './collection';
 import { buildTree, parseNavigation, shortLabel } from './navigation';
-import { collectionUrl, documentUrl, navigationUrl, nodeTarget, xmlMediaType } from './urls';
+import { canOpenUnit, collectionUrl, documentUrl, navigationUrl, nodeTarget, xmlMediaType } from './urls';
 import { looksLikeUrl, resolveUrl } from './url';
 import { nextPage } from './json';
 
@@ -151,6 +151,12 @@ describe('URL の組み立て', () => {
     expect(nodeTarget(c.members[0], ENTRY_URL)).toBe('https://genji.ldas.jp/api/v2/dts/collection?id=urn:kouigenjimonogatari.1');
     expect(nodeTarget({ id: 'urn:z' }, ENTRY_URL)).toBe('urn:z');
   });
+  it('単位ごとのリンクは、本文の窓口が ref を受けるときだけ出す', () => {
+    expect(canOpenUnit('/api/document{?resource,ref,tree}')).toBe(true);
+    expect(canOpenUnit('/api/document?resource=a{&ref,tree}')).toBe(true);
+    expect(canOpenUnit('/cookbook/{resource}.xml')).toBe(false);
+    expect(canOpenUnit('/cookbook/a.xml')).toBe(false);
+  });
   it('looksLikeUrl / resolveUrl / nextPage', () => {
     expect(looksLikeUrl('https://a')).toBe(true);
     expect(looksLikeUrl('/a')).toBe(true);
@@ -160,3 +166,24 @@ describe('URL の組み立て', () => {
     expect(nextPage({})).toBeUndefined();
   });
 });
+
+describe('plain (template-less) URLs and the resource id', () => {
+  it('does not mistake a path that merely contains the id for one that names it', () => {
+    // resource "2" must still be added to /api/v2/dts/document
+    expect(documentUrl('https://example.org/api/v2/dts/document', 'https://example.org/api/v2/dts', '2')).toBe(
+      'https://example.org/api/v2/dts/document?id=2',
+    );
+    expect(navigationUrl('https://example.org/api/v2/dts/navigation', 'https://example.org/api/v2/dts', '2')).toBe(
+      'https://example.org/api/v2/dts/navigation?id=2',
+    );
+  });
+  it('does not add the id when the last path segment is the resource', () => {
+    expect(documentUrl('/cookbook/hi-rend.xml', 'https://awase.ldas.jp/cookbook/dts/index.json', 'hi-rend')).toBe(
+      'https://awase.ldas.jp/cookbook/hi-rend.xml',
+    );
+    expect(navigationUrl('/cookbook/dts/navigation/hi-rend.json', 'https://awase.ldas.jp/cookbook/dts/index.json', 'hi-rend')).toBe(
+      'https://awase.ldas.jp/cookbook/dts/navigation/hi-rend.json',
+    );
+  });
+});
+

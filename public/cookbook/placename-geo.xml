@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TEI xmlns="http://www.tei-c.org/ns/1.0" xml:lang="en">
+  <teiHeader>
+    <fileDesc>
+      <titleStmt>
+        <title>Places with coordinates (placeName / geo)</title>
+      </titleStmt>
+      <publicationStmt>
+        <publisher>Awase Cookbook</publisher>
+        <availability>
+          <licence target="https://creativecommons.org/publicdomain/zero/1.0/">CC0 1.0</licence>
+        </availability>
+      </publicationStmt>
+      <sourceDesc>
+        <listPlace>
+          <place xml:id="tokyo">
+            <placeName>Tokyo</placeName>
+            <location><geo>35.6762 139.6503</geo></location>
+          </place>
+          <place xml:id="kyoto">
+            <placeName>Kyoto</placeName>
+            <location><geo>35.0116 135.7681</geo></location>
+          </place>
+        </listPlace>
+      </sourceDesc>
+    </fileDesc>
+  </teiHeader>
+  <text>
+    <body>
+      <p>She left <placeName ref="#tokyo">Tokyo</placeName> in spring and reached <placeName ref="#kyoto">Kyoto</placeName> a week later.</p>
+    </body>
+  </text>
+</TEI>

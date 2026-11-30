@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TEI xmlns="http://www.tei-c.org/ns/1.0" xml:lang="en">
+  <teiHeader>
+    <fileDesc>
+      <titleStmt>
+        <title>Drama (sp / speaker / stage)</title>
+      </titleStmt>
+      <publicationStmt>
+        <publisher>Awase Cookbook</publisher>
+        <availability>
+          <licence target="https://creativecommons.org/publicdomain/zero/1.0/">CC0 1.0</licence>
+        </availability>
+      </publicationStmt>
+      <sourceDesc>
+        <p>Born digital. Dummy text written for the Awase Cookbook.</p>
+      </sourceDesc>
+    </fileDesc>
+    <profileDesc>
+      <particDesc>
+        <listPerson>
+          <person xml:id="anna"><persName>Anna</persName></person>
+          <person xml:id="ben"><persName>Ben</persName></person>
+        </listPerson>
+      </particDesc>
+    </profileDesc>
+  </teiHeader>
+  <text>
+    <body>
+      <div type="scene">
+        <head>Scene 1</head>
+        <stage>A room with a window. Anna enters.</stage>
+        <sp who="#anna">
+          <speaker>Anna</speaker>
+          <p>Is anyone here?</p>
+        </sp>
+        <sp who="#ben">
+          <speaker>Ben</speaker>
+          <stage>from behind the door</stage>
+          <p>Only me.</p>
+        </sp>
+      </div>
+    </body>
+  </text>
+</TEI>
