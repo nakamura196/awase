@@ -76,6 +76,8 @@ const BEHAVIORS: Record<string, Behavior> = {
   },
   // 本文中の画像
   graphic(src, el, ctx) {
+    // 面（surface）の画像は画像ペインが受け持つ。本文ペインに大きく描くと本文が埋もれる（sourceDoc の文書）
+    if (src.parentElement?.localName === 'surface') return;
     const url = safeUrl(src.getAttribute('url') ?? '', ctx.baseUrl);
     if (!url || url.startsWith('#')) return;
     const img = ctx.doc.createElement('img');
