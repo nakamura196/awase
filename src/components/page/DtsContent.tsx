@@ -10,7 +10,7 @@ import { fetchJson } from '@/lib/dts/fetch';
 import { parseEntry, type DtsEntry } from '@/lib/dts/entry';
 import { parseCollection, parseNavigationResource, type DtsCollection, type DtsNode } from '@/lib/dts/collection';
 import { buildTree, parseNavigation, shortLabel, type CitableUnit, type UnitNode } from '@/lib/dts/navigation';
-import { collectionUrl, documentUrl, navigationUrl, nodeTarget, DEFAULT_BASE } from '@/lib/dts/urls';
+import { collectionUrl, documentUrl, navigationUrl, nodeTarget, xmlMediaType, DEFAULT_BASE } from '@/lib/dts/urls';
 import { nextPage } from '@/lib/dts/json';
 import { resolveUrl } from '@/lib/dts/url';
 import DtsMetadata from '@/components/dts/DtsMetadata';
@@ -173,8 +173,11 @@ function RawLink({ href, label }: { href: string; label: string }) {
   );
 }
 
-/** 本文の入口。u は viewer / xsl に渡す URL、xml はブラウザで読める形（mediaType=application/xml）の URL */
-function OpenLinks({ u, xml }: { u: string; xml: string }) {
+/**
+ * 本文の入口。u は viewer / xsl に渡す URL、xml はブラウザで読める形（mediaType=application/xml）の URL。
+ * download は資料全体のファイル（Resource の download）。無ければ、xml と違うときだけ u を出す
+ */
+function OpenLinks({ u, xml, download }: { u: string; xml: string; download?: string }) {
   const t = useTranslations('Dts');
   return (
     <span className="inline-flex flex-wrap gap-1">
@@ -185,7 +188,11 @@ function OpenLinks({ u, xml }: { u: string; xml: string }) {
         {t('openXsl')}
       </Link>
       <RawLink href={xml} label={t('openXml')} />
-      {xml !== u && <RawLink href={u} label={t('download')} />}
+      {download ? (
+        <RawLink href={download} label={t('download')} />
+      ) : (
+        xml !== u && <RawLink href={u} label={t('download')} />
+      )}
     </span>
   );
 }
@@ -211,6 +218,7 @@ function UnitItem({
   entryUrl,
   navTemplate,
   docTemplate,
+  xmlType,
   tree,
 }: {
   unit: UnitNode;
@@ -219,6 +227,8 @@ function UnitItem({
   entryUrl: string;
   navTemplate: string;
   docTemplate: string;
+  /** XML のリンクに付ける mediaType。サーバが返せないなら undefined（xmlMediaType） */
+  xmlType?: string;
   tree?: string;
 }) {
   const t = useTranslations('Dts');
@@ -254,7 +264,7 @@ function UnitItem({
         <span className="font-mono text-sm break-all">{shortLabel(unit)}</span>
         <OpenLinks
           u={documentUrl(docTemplate, entryUrl, resource, unit.identifier, tree)}
-          xml={documentUrl(docTemplate, entryUrl, resource, unit.identifier, tree, 'application/xml')}
+          xml={documentUrl(docTemplate, entryUrl, resource, unit.identifier, tree, xmlType)}
         />
       </div>
       {open && (
@@ -273,6 +283,7 @@ function UnitItem({
                   entryUrl={entryUrl}
                   navTemplate={navTemplate}
                   docTemplate={docTemplate}
+                  xmlType={xmlType}
                   tree={tree}
                 />
               ))}
@@ -349,6 +360,7 @@ function ResourceView({
   const t = useTranslations('Dts');
   const navTemplate = resource.navigation ?? entry.navigation;
   const docTemplate = resource.document ?? entry.document;
+  const xmlType = xmlMediaType(resource.mediaTypes);
   const navUrl = navTemplate ? navigationUrl(navTemplate, entryUrl, resource.id, undefined, tree) : '';
   // 取り終えた引用構造と単位。tree を替えたら、取り直すまでは読み込み中に見せる
   const [loaded, setLoaded] = useState<{ url: string; units: UnitNode[] | null; error: boolean } | null>(null);
@@ -375,7 +387,8 @@ function ResourceView({
           <span>{t('wholeText')}</span>
           <OpenLinks
             u={documentUrl(docTemplate, entryUrl, resource.id)}
-            xml={documentUrl(docTemplate, entryUrl, resource.id, undefined, undefined, 'application/xml')}
+            xml={documentUrl(docTemplate, entryUrl, resource.id, undefined, undefined, xmlType)}
+            download={resource.download ? resolveUrl(resource.download, entryUrl) : undefined}
           />
         </p>
       )}
@@ -399,6 +412,7 @@ function ResourceView({
                 entryUrl={entryUrl}
                 navTemplate={navTemplate}
                 docTemplate={docTemplate}
+                xmlType={xmlType}
                 tree={tree}
               />
             ))}

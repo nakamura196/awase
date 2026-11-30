@@ -61,6 +61,24 @@ test('資料と単位に XML・JSON・ダウンロードのリンクがある', 
   await expect(page.getByRole('link', { name: 'JSON' }).nth(1)).toHaveAttribute('href', /\/navigation\?resource=.*down=1/);
 });
 
+test('サーバが application/xml を返せない資料では、XML のリンクに mediaType を付けず、download を使う', async ({ page }) => {
+  // 史料編纂所の DTS の形: mediaTypes は application/tei+xml だけ、資料全体のファイルは download に書く
+  const DOWNLOAD = 'https://dts.example.org/tei/kiritsubo.xml';
+  await page.route(`${BASE}/collection?id=${RES}`, async (route) => {
+    const json = JSON.parse(fx('dts-resource.json'));
+    json.mediaTypes = ['application/tei+xml'];
+    json.download = DOWNLOAD;
+    await route.fulfill({ body: JSON.stringify(json), contentType: 'application/json', headers: CORS });
+  });
+  await page.goto(open(`&url=${encodeURIComponent(RES_URL)}`));
+  await expect(page.getByRole('heading', { level: 2, name: /桐壺/ })).toBeVisible();
+  const whole = `${BASE}/document?resource=${RES}`;
+  await expect(page.getByRole('link', { name: 'XML' }).first()).toHaveAttribute('href', whole);
+  await expect(page.getByRole('link', { name: 'ダウンロード' }).first()).toHaveAttribute('href', DOWNLOAD);
+  // 単位の XML のリンクにも mediaType を付けない
+  await expect(page.getByRole('link', { name: 'XML' }).nth(1)).not.toHaveAttribute('href', /mediaType=/);
+});
+
 test('以前の DTS Viewer の、url に Navigation を書いたリンクも資料を開く', async ({ page }) => {
   const nav = `${BASE}/navigation?resource=${RES}&down=1&tree=waka`;
   await page.goto(open(`&url=${encodeURIComponent(nav)}`));
