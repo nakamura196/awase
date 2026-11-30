@@ -18,7 +18,8 @@ export interface ParallelConfig {
   vertical?: boolean;
 }
 
-export type Loaded = { kind: 'tei'; tei: Document } | { kind: 'config'; config: ParallelConfig };
+/** text is the source as fetched (the document is changed after parsing, e.g. zone page breaks) */
+export type Loaded = { kind: 'tei'; tei: Document; text: string } | { kind: 'config'; config: ParallelConfig };
 
 export class TeiLoadError extends Error {
   constructor(public readonly detail: LoadError) {
@@ -81,5 +82,5 @@ export async function loadSource(url: string, signal?: AbortSignal): Promise<Loa
   const text = await res.text();
   // ?u= は TEI か config.json のどちらか（docs/notes/survey.md の viewer の URL）
   if (isJson(text)) return { kind: 'config', config: parseConfig(text, url) };
-  return { kind: 'tei', tei: parseTei(text) };
+  return { kind: 'tei', tei: parseTei(text), text };
 }
