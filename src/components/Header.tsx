@@ -24,7 +24,6 @@ const Header = ({ compact = false }: { compact?: boolean }) => {
   const router = useRouter();
   const pathname = usePathname();
   const locale = useLocale();
-  const t = useTranslations('Header');
 
   const changeLanguage = (newLocale: string) => {
     // 現在のパスから言語部分を除去
