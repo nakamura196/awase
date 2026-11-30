@@ -95,3 +95,13 @@ test('the DTS browser opens the Cookbook entry point and lists the categories', 
   await expect(page.getByRole('heading', { level: 2, name: /Highlighting with @rend/ })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Open in viewer' }).first()).toHaveAttribute('href', /hi-rend\.xml/);
 });
+
+test('the DTS browser hides unit-level open links when the document template has no ref', async ({ page }) => {
+  const entry = `${baseOrigin()}/cookbook/dts/index.json`;
+  const url = `${baseOrigin()}/cookbook/dts/collection/source-doc.json`;
+  await page.goto(`/en/dts/?base=${encodeURIComponent(entry)}&url=${encodeURIComponent(url)}`);
+  await expect(page.getByRole('heading', { level: 2, name: 'Citable units' })).toBeVisible();
+  await expect(page.getByRole('button', { name: /Toggle units below/ }).first()).toBeVisible();
+  // the resource-level link stays; no unit carries one
+  await expect(page.getByRole('link', { name: 'Open in viewer' })).toHaveCount(1);
+});

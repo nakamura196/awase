@@ -1,6 +1,7 @@
 // 入口のテンプレートから、取りに行く URL と、viewer / xsl に渡す URL を組み立てる。
 import { expandTemplate } from './uriTemplate';
 import { resolveUrl, looksLikeUrl } from './url';
+import { templateVariables } from './uriTemplate';
 import type { DtsEntry } from './entry';
 
 /** 既定の入口 */
@@ -30,7 +31,7 @@ export function navigationUrl(template: string, entryUrl: string, resource: stri
   if (!template.includes('{')) {
     const base = resolveUrl(template, entryUrl);
     const u = new URL(base);
-    const hasResource = u.searchParams.has('resource') || u.searchParams.has('id');
+    const hasResource = u.searchParams.has('resource') || u.searchParams.has('id') || u.pathname.includes(resource);
     return appendQuery(base, { ...(hasResource ? {} : { id: resource }), ref, tree });
   }
   return resolveUrl(expandTemplate(template, { resource, ref, tree, down: 1 }), entryUrl);
@@ -48,7 +49,7 @@ export function documentUrl(
   if (!template.includes('{')) {
     const base = resolveUrl(template, entryUrl);
     const u = new URL(base);
-    const hasResource = u.searchParams.has('resource') || u.searchParams.has('id');
+    const hasResource = u.searchParams.has('resource') || u.searchParams.has('id') || u.pathname.includes(resource);
     return appendQuery(base, { ...(hasResource ? {} : { id: resource }), ref, tree });
   }
   return resolveUrl(expandTemplate(template, { resource, ref, tree, mediaType }), entryUrl);
@@ -68,4 +69,9 @@ export function nodeTarget(node: { id: string; collection?: string }, entryUrl: 
 export function xmlMediaType(mediaTypes?: string[]): string | undefined {
   if (!mediaTypes || mediaTypes.length === 0) return 'application/xml';
   return mediaTypes.includes('application/xml') ? 'application/xml' : undefined;
+}
+
+/** 単位ごとに開けるのは、本文の窓口が ref を受けるときだけ（受けないと ref が落ちて、資料全体が開く） */
+export function canOpenUnit(docTemplate: string): boolean {
+  return templateVariables(docTemplate).includes('ref');
 }

@@ -4,7 +4,7 @@ import path from 'node:path';
 import { parseEntry } from './entry';
 import { parseCollection, parseDublinCore, parseNavigationResource } from './collection';
 import { buildTree, parseNavigation, shortLabel } from './navigation';
-import { collectionUrl, documentUrl, navigationUrl, nodeTarget, xmlMediaType } from './urls';
+import { canOpenUnit, collectionUrl, documentUrl, navigationUrl, nodeTarget, xmlMediaType } from './urls';
 import { looksLikeUrl, resolveUrl } from './url';
 import { nextPage } from './json';
 
@@ -150,6 +150,12 @@ describe('URL の組み立て', () => {
     const c = parseCollection(load('collection-root'))!;
     expect(nodeTarget(c.members[0], ENTRY_URL)).toBe('https://genji.ldas.jp/api/v2/dts/collection?id=urn:kouigenjimonogatari.1');
     expect(nodeTarget({ id: 'urn:z' }, ENTRY_URL)).toBe('urn:z');
+  });
+  it('単位ごとのリンクは、本文の窓口が ref を受けるときだけ出す', () => {
+    expect(canOpenUnit('/api/document{?resource,ref,tree}')).toBe(true);
+    expect(canOpenUnit('/api/document?resource=a{&ref,tree}')).toBe(true);
+    expect(canOpenUnit('/cookbook/{resource}.xml')).toBe(false);
+    expect(canOpenUnit('/cookbook/a.xml')).toBe(false);
   });
   it('looksLikeUrl / resolveUrl / nextPage', () => {
     expect(looksLikeUrl('https://a')).toBe(true);

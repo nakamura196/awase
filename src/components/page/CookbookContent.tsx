@@ -33,9 +33,11 @@ export default function CookbookContent() {
           <section key={c.id} id={c.id} className="scroll-mt-20 space-y-4">
             <h2 className="text-xl font-semibold text-[var(--ds-fg)]">
               {c.title[locale]}{' '}
-              <a href={chapterUrl(c.chapter)} target="_blank" rel="noopener noreferrer" className={`${linkClass} text-sm font-normal`}>
-                {t('chapter', { code: c.chapter })}
-              </a>
+              {c.chapter && (
+                <a href={chapterUrl(c.chapter)} target="_blank" rel="noopener noreferrer" className={`${linkClass} text-sm font-normal`}>
+                  {t('chapter', { code: c.chapter })}
+                </a>
+              )}
             </h2>
             <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
               {recipesOf(c.id).map((r) => (

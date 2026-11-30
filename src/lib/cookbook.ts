@@ -41,7 +41,8 @@ export interface Recipe {
 
 export interface RecipeCategory {
   id: string;
-  chapter: string;
+  /** TEI Guidelines chapter code; omitted when the category has no single chapter of its own */
+  chapter?: string;
   title: Localized;
 }
 

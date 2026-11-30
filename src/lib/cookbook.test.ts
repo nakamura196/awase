@@ -102,6 +102,37 @@ describe('Cookbook static DTS endpoint', () => {
     }
   });
 
+  it('writes URIs that mean the same from the file they appear in and from the entry URL', () => {
+    const walk = (value: unknown, found: string[] = []): string[] => {
+      if (Array.isArray(value)) value.forEach((v) => walk(v, found));
+      else if (value && typeof value === 'object') {
+        for (const [k, v] of Object.entries(value)) {
+          if (['@id', 'collection', 'navigation', 'document'].includes(k) && typeof v === 'string' && v.includes('/')) found.push(v);
+          else walk(v, found);
+        }
+      }
+      return found;
+    };
+    for (const rel of ['collection.json', 'collection/core.json', `collection/${RECIPES[0].id}.json`, `navigation/${RECIPES[0].id}.json`]) {
+      const own = `https://awase.example.org/cookbook/dts/${rel}`;
+      const uris = walk(readJson(own));
+      expect(uris.length, rel).toBeGreaterThan(0);
+      for (const uri of uris) {
+        const expanded = uri.replace(/\{[^}]*\}/g, '');
+        expect(new URL(expanded, own).href, `${rel}: ${uri}`).toBe(new URL(expanded, ENTRY_URL).href);
+      }
+    }
+  });
+
+  it('gives every recipe resource navigation and document URIs, and its units a CitableUnit type', () => {
+    for (const r of RECIPES) {
+      const json = readJson(`https://awase.example.org/cookbook/dts/collection/${r.id}.json`);
+      expect(new URL(json.document, ENTRY_URL).href, r.id).toBe(`https://awase.example.org/cookbook/${r.id}.xml`);
+      const nav = readJson(new URL(json.navigation, ENTRY_URL).href);
+      for (const m of nav.member) expect(m['@type']).toBe('CitableUnit');
+    }
+  });
+
   it('gives the sourceDoc recipe a page > annotation citation structure', () => {
     const res = parseCollection(readJson(collectionUrl(entry!, ENTRY_URL, 'source-doc')));
     expect(res?.citationTrees[0].chain).toBe('page > annotation');

@@ -74,7 +74,6 @@
     },
     {
       "id": "japanese",
-      "chapter": "CO",
       "title": {
         "ja": "日本語の組版",
         "en": "Japanese text"
@@ -839,7 +838,8 @@
           "selector": "[data-testid=\"text-pane\"] tei-pb[data-awase-facs]"
         },
         {
-          "selector": "[data-testid=\"image-pane\"] img[src*=\"dl.ndl.go.jp\"]"
+          "selector": "[data-testid=\"image-pane\"] img[src*=\"dl.ndl.go.jp\"]",
+          "attached": true
         }
       ],
       "status": "supported"

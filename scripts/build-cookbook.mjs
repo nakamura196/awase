@@ -3,11 +3,15 @@
 // Output: public/cookbook/dts/ (gitignored; run by predev, prebuild, pretest and prelint).
 //
 // Static hosting cannot read query strings, so every URI template is path style:
-//   entry       cookbook/dts/index.json
+//   entry       <base>/cookbook/dts/index.json
 //   collection  collection{/id}.json   (root: collection.json, then collection/<category>.json, collection/<recipe>.json)
 //   navigation  navigation{/resource}.json
-//   document    ../{resource}.xml      (resolved against the entry URL: cookbook/<recipe>.xml)
+//   document    <base>/cookbook/{resource}.xml
 // Ids are plain slugs so that {/id} expansion needs no encoding.
+//
+// Every URI the files contain is root-relative and includes the site's base path (/awase on GitHub Pages, as in
+// next.config.mjs). A root-relative URI means the same thing wherever it is resolved from (the file it appears in, as the
+// DTS spec says, or the entry URL, as Awase's DTS browser does), so it is right in collection/core.json and index.json alike.
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -17,6 +21,7 @@ const SRC = resolve(ROOT, 'content/cookbook/recipes.json');
 const OUT = resolve(ROOT, 'public/cookbook/dts');
 const CONTEXT = 'https://dtsapi.org/context/v1.0.json';
 const ROOT_ID = 'cookbook';
+const BASE_PATH = process.env.GITHUB_PAGES === 'true' ? '/awase' : '';
 const LICENSE = 'https://creativecommons.org/publicdomain/zero/1.0/';
 
 const dc = (title, description) => ({
@@ -26,8 +31,9 @@ const dc = (title, description) => ({
 });
 
 /** Returns { relativePath: jsonObject } for the whole endpoint. */
-export function buildEndpoint(registry) {
+export function buildEndpoint(registry, basePath = BASE_PATH) {
   const files = {};
+  const dts = `${basePath}/cookbook/dts`;
   const recipeNode = (r) => ({
     '@id': r.id,
     '@type': 'Resource',
@@ -36,7 +42,9 @@ export function buildEndpoint(registry) {
     dublinCore: dc(r.title, r.summary),
     totalParents: 1,
     totalChildren: 0,
-    collection: `collection/${r.id}.json`,
+    collection: `${dts}/collection/${r.id}.json`,
+    navigation: `${dts}/navigation/${r.id}.json`,
+    document: `${basePath}/cookbook/${r.id}.xml`,
   });
   const categoryNode = (c) => {
     const recipes = registry.recipes.filter((r) => r.category === c.id);
@@ -44,11 +52,10 @@ export function buildEndpoint(registry) {
       '@id': c.id,
       '@type': 'Collection',
       title: c.title.en,
-      description: c.title.ja,
       dublinCore: { title: [{ lang: 'ja', value: c.title.ja }, { lang: 'en', value: c.title.en }] },
       totalParents: 1,
       totalChildren: recipes.length,
-      collection: `collection/${c.id}.json`,
+      collection: `${dts}/collection/${c.id}.json`,
     };
   };
   const rootNode = {
@@ -59,18 +66,18 @@ export function buildEndpoint(registry) {
     dublinCore: { title: [{ value: 'Awase Cookbook' }], license: [LICENSE] },
     totalParents: 0,
     totalChildren: registry.categories.length,
-    collection: 'collection.json',
+    collection: `${dts}/collection.json`,
   };
   const head = { '@context': CONTEXT, dtsVersion: '1.0' };
 
   files['index.json'] = {
     '@context': CONTEXT,
     dtsVersion: '1.0',
-    '@id': 'index.json',
+    '@id': `${dts}/index.json`,
     '@type': 'EntryPoint',
-    collection: 'collection{/id}.json',
-    navigation: 'navigation{/resource}.json',
-    document: '../{resource}.xml',
+    collection: `${dts}/collection{/id}.json`,
+    navigation: `${dts}/navigation{/resource}.json`,
+    document: `${basePath}/cookbook/{resource}.xml`,
   };
   const root = { ...head, ...rootNode, member: registry.categories.map(categoryNode) };
   files['collection.json'] = root;
@@ -95,10 +102,11 @@ export function buildEndpoint(registry) {
     };
     files[`navigation/${r.id}.json`] = {
       ...head,
-      '@id': `navigation/${r.id}.json`,
+      '@id': `${dts}/navigation/${r.id}.json`,
       '@type': 'Navigation',
       resource: recipeNode(r),
       member: (r.units ?? []).map((u) => ({
+        '@type': 'CitableUnit',
         identifier: u.ref,
         level: u.level,
         ...(u.parent ? { parent: u.parent } : {}),
