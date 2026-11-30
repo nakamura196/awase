@@ -5,7 +5,6 @@ import dynamic from 'next/dynamic';
 import { useLocale, useTranslations } from 'next-intl';
 import { useTheme } from 'next-themes';
 import type { ViewerSelection, ViewerTarget } from '@nakamura196/iiif-viewer';
-import '@nakamura196/iiif-viewer/style.css';
 import PaneCard, { paneButton as button } from './PaneCard';
 import { canvasKey, imageSrcs, manifestCanvasIds, matchCanvas, type FacsTarget } from '@/lib/tei/facs';
 

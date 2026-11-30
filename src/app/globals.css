@@ -1,3 +1,8 @@
+/* The image viewer package ships its own compiled Tailwind CSS (utilities such as w-full).
+   Load it once, before awase's own Tailwind, on every page. When it was imported only by the
+   viewer's image pane, it was added after awase's CSS on client-side navigation and stayed
+   after leaving the viewer, so its w-full beat awase's sm:w-auto (the top form broke). */
+@import '@nakamura196/iiif-viewer/style.css';
 @import 'tailwindcss';
 @import '@nakamura196/react-ui/styles.css';
 
