@@ -19,6 +19,8 @@
   <text>
     <body>
       <p>A line of main text.<note place="margin">Written in the left margin.</note> The text goes on.</p>
+      <p>A note at the head of the page.<note place="top">Written above the text block.</note>
+        A footnote stays in the line.<note place="foot">A footnote.</note></p>
     </body>
   </text>
 </TEI>

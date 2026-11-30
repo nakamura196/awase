@@ -19,6 +19,7 @@
   <text>
     <body>
       <table>
+        <head>Places and years</head>
         <row role="label"><cell>Name</cell><cell>Year</cell><cell>Place</cell></row>
         <row><cell>Alpha</cell><cell>1801</cell><cell>Oslo</cell></row>
       </table>

@@ -18,12 +18,14 @@
     <encodingDesc>
       <tagsDecl>
         <rendition xml:id="b" scheme="css">font-weight: bold</rendition>
+        <rendition xml:id="red" scheme="css">color: rgb(198, 40, 40)</rendition>
       </tagsDecl>
     </encodingDesc>
   </teiHeader>
   <text>
     <body>
       <p>Only <hi rendition="#b">this phrase</hi> is declared as bold.</p>
+      <p>Two declarations can be combined: <hi rendition="#b #red">bold and red</hi>.</p>
     </body>
   </text>
 </TEI>

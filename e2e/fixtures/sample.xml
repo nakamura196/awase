@@ -20,7 +20,7 @@
       <p>
         <pb n="1"/>
         <lb/><seg xml:id="s1">一行目の本文。</seg>
-        <lb/><seg xml:id="s2" onclick="alert(1)" style="color:red">二行目に<lg type="waka"><l>かきりとて</l><l>わかるゝ道の</l></lg>と歌がある。</seg>
+        <lb/><seg xml:id="s2" onclick="alert(1)" style="color:red; position:fixed; background-color:url(javascript:alert(1))">二行目に<lg type="waka"><l>かきりとて</l><l>わかるゝ道の</l></lg>と歌がある。</seg>
         <lb/><seg xml:id="s3"><choice><sic>誤</sic><corr>正</corr></choice>と<app><lem wit="#A">甲</lem><rdg wit="#B">乙</rdg></app>。</seg>
         <lb/><ref target="javascript:alert(1)">悪いリンク</ref><ref target="#s1">一行目へ</ref>
       </p>

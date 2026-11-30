@@ -20,6 +20,9 @@
     <body>
       <p>This is <hi rend="bold">bold</hi>, this is <hi rend="italic">italic</hi>,
         this is a <hi rend="sup">superscript</hi>, and this is <hi rend="underline">underlined</hi>.</p>
+      <p>Some <hi rend="smallcaps">small capitals</hi>, a <hi rend="strikethrough">struck-through</hi> word,
+        and two values at once: <hi rend="bold italic">bold italic</hi>.</p>
+      <p rend="center">A centred line.</p>
     </body>
   </text>
 </TEI>
