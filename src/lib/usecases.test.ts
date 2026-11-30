@@ -74,12 +74,6 @@ describe('hrefOf', () => {
     );
   });
 
-  it('xsl は u と xsl・panel を載せる', () => {
-    expect(hrefOf({ page: 'xsl', u: u1, xsl: 'ocr', panel: 'entities' })).toBe(
-      `/xsl?u=${enc1}&xsl=ocr&panel=entities`,
-    );
-  });
-
   it('compare は manifest1・manifest2 と canvas・label・mode を載せる', () => {
     const m1 = 'https://example.org/m1.json';
     const m2 = 'https://example.org/m2.json';

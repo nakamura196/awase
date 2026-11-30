@@ -8,7 +8,9 @@ import { addZonePageBreaks } from '@/lib/tei/facs';
 import { absolutizeGraphics, transformTei } from '@/lib/xsl/engine';
 import {
   defaultXslId,
+  FRAME_FIX_CSS,
   injectBase,
+  injectStyle,
   sefLocation,
   setFrameHtmlAttrs,
   type XslChoice,
@@ -65,7 +67,7 @@ export default function XslViewPane({
         const rawHtml = await transformTei(sefUrl, docClone);
         if (cancelled) return;
         const assetsBase = new URL(withBasePath('/xsl-assets/'), window.location.href).href;
-        setState({ status: 'ready', html: injectBase(rawHtml, assetsBase) });
+        setState({ status: 'ready', html: injectStyle(injectBase(rawHtml, assetsBase), FRAME_FIX_CSS) });
       } catch {
         if (!cancelled) setState({ status: 'error' });
       }

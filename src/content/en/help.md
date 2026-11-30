@@ -4,9 +4,8 @@ Awase is an integrated TEI viewer. It brings text, annotations, images and maps 
 
 ## Screens
 
-- Viewer: open it by pasting a TEI URL into the field on the [top page](../). Read TEI text side by side with images, variants, names & dates, speech, maps, timelines and parallel translations.
+- Viewer: open it by pasting a TEI URL into the field on the [top page](../). Read TEI text side by side with images, variants, names & dates, speech, maps, timelines and parallel translations. Display styles (LINE-style dialogue, OCR facsimile, XSLT transforms and more) are also switched inside the viewer.
 - [Compare](../compare/): place two sources (IIIF manifests) side by side to compare their images and character-level text differences.
-- [XSL](../xsl/): transform TEI with XSLT (SaxonJS) and try out how it looks.
 - [DTS](../dts/): browse collections served through DTS (Distributed Text Services) and open chosen texts.
 - [Use cases](../usecases/): browse examples of Awase with real TEI collections, accompanied by demo videos and screenshots.
 
