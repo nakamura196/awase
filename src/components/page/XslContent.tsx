@@ -558,7 +558,7 @@ function Entry() {
   return (
     <PageContainer width="text" className="space-y-8 py-6">
       <header className="space-y-2">
-        <h1 className="text-2xl font-bold text-[var(--ds-fg)]" style={{ fontFamily: 'var(--ds-font-serif)' }}>{t('title')}</h1>
+        <h1 className="text-3xl font-bold text-[var(--ds-fg)] [font-family:var(--ds-font-serif)]">{t('title')}</h1>
         <p className="text-sm sm:text-base leading-relaxed text-[var(--ds-fg-muted)]">{t('lead')}</p>
       </header>
       <form

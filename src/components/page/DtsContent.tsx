@@ -73,6 +73,27 @@ function ErrorMessage({ kind, code }: { kind: Failure; code?: number }) {
   );
 }
 
+// When an entry point is given (a shared link, or a collection opened from it), the full form
+// only takes room above the list. Show the entry point on one line; "Change" brings the form back.
+function BaseSummary({ base }: { base: string }) {
+  const t = useTranslations('Dts');
+  const [editing, setEditing] = useState(false);
+  if (editing) return <BaseForm base={base} />;
+  return (
+    <p data-testid="dts-base-summary" className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-[var(--ds-fg-muted)]">
+      <span>{t('baseCurrent')}:</span>
+      <span className="min-w-0 font-mono break-all text-[var(--ds-fg)]">{base}</span>
+      <button
+        type="button"
+        onClick={() => setEditing(true)}
+        className="text-[var(--ds-primary)] hover:underline"
+      >
+        {t('baseChange')}
+      </button>
+    </p>
+  );
+}
+
 function BaseForm({ base }: { base: string }) {
   const t = useTranslations('Dts');
   const router = useRouter();
@@ -502,9 +523,9 @@ function DtsBody({ base, target, tree, intro }: { base: string; target: string |
     <CommonLayout>
       <PageContainer width="text" className="space-y-6">
         <header className="space-y-3">
-          <h1 className="text-2xl font-bold text-[var(--ds-fg)]" style={{ fontFamily: 'var(--ds-font-serif)' }}>{t('title')}</h1>
+          <h1 className="text-3xl font-bold text-[var(--ds-fg)] [font-family:var(--ds-font-serif)]">{t('title')}</h1>
           <p className="text-sm sm:text-base text-[var(--ds-fg-muted)]">{t('lead')}</p>
-          <BaseForm key={base} base={base} />
+          {intro || state.status === 'error' ? <BaseForm key={base} base={base} /> : <BaseSummary key={base} base={base} />}
         </header>
 
         {/* 読み込みに失敗したときは、別の入口を選べるよう見本を出す */}

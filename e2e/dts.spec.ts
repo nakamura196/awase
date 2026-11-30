@@ -82,6 +82,14 @@ test('入口を指定せずに開くと、見本エンドポイントと DTS の
   await expect(examples.getByRole('link', { name: /Perseids/ })).toBeVisible();
   await expect(examples.getByRole('link', { name: /Epigraphische Datenbank Heidelberg/ })).toBeVisible();
   await expect(page.getByTestId('dts-about')).toBeVisible();
+  // 入口を指定していないときは、入口の欄を出す
+  await expect(page.getByRole('textbox', { name: 'DTS の入口の URL' })).toBeVisible();
+});
+
+test('入口の「変更」を押すと、入口の欄が出る', async ({ page }) => {
+  await page.goto(open());
+  await page.getByTestId('dts-base-summary').getByRole('button', { name: '変更' }).click();
+  await expect(page.getByRole('textbox', { name: 'DTS の入口の URL' })).toHaveValue(BASE);
 });
 
 test('根のコレクションが子を並べ、たどると url= が変わる', async ({ page }) => {
@@ -92,6 +100,9 @@ test('根のコレクションが子を並べ、たどると url= が変わる',
   // 入口を指定して開いたときは、見本と DTS の説明を出さない
   await expect(page.getByTestId('dts-examples')).toHaveCount(0);
   await expect(page.getByTestId('dts-about')).toHaveCount(0);
+  // 入口の欄は 1 行の表示にたたみ、「変更」で欄に戻す
+  await expect(page.getByRole('textbox', { name: 'DTS の入口の URL' })).toHaveCount(0);
+  await expect(page.getByTestId('dts-base-summary')).toContainText(BASE);
   await expect(page.getByRole('link', { name: /桐壺/ })).toBeVisible();
   await expect(page.getByRole('link', { name: /帚木/ })).toBeVisible();
   // 書誌情報（作成者）
@@ -100,6 +111,9 @@ test('根のコレクションが子を並べ、たどると url= が変わる',
   await page.getByRole('link', { name: /桐壺/ }).click();
   await expect(page).toHaveURL(new RegExp(`url=${encodeURIComponent(RES_URL).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`));
   await expect(page.getByRole('heading', { level: 2, name: /桐壺/ })).toBeVisible();
+
+  // たどった先でも、入口の欄は出さない
+  await expect(page.getByRole('textbox', { name: 'DTS の入口の URL' })).toHaveCount(0);
 
   // 戻るで根に帰る
   await page.goBack();
@@ -142,4 +156,6 @@ test('入口が壊れているときはメッセージを出す', async ({ page 
   );
   await page.goto('/ja/dts/?base=https%3A%2F%2Fbroken.example.org%2Fdts');
   await expect(page.getByText('サーバが 500 を返しました')).toBeVisible();
+  // 別の入口を入れ直せるよう、欄を出しておく
+  await expect(page.getByRole('textbox', { name: 'DTS の入口の URL' })).toBeVisible();
 });

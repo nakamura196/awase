@@ -143,6 +143,8 @@
     "title": "資料目録（DTS）",
     "lead": "公開されている古典・歴史資料の目録（DTS: Distributed Text Services）をたどり、選んだ本文をビューアで開きます。",
     "baseLabel": "DTS の入口の URL",
+    "baseCurrent": "入口",
+    "baseChange": "変更",
     "open": "開く",
     "examples": "見本エンドポイント（Examples）",
     "exampleKoui": "校異源氏物語テキストDB",

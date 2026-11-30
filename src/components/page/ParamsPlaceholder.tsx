@@ -48,7 +48,7 @@ export default function ParamsPlaceholder({ screen, params }: Props) {
     <CommonLayout>
       <PageContainer width="text" className="space-y-6">
         <header className="space-y-2">
-          <h1 className="text-2xl font-bold text-[var(--ds-fg)]">{t(`${screen}Title`)}</h1>
+          <h1 className="text-3xl font-bold text-[var(--ds-fg)] [font-family:var(--ds-font-serif)]">{t(`${screen}Title`)}</h1>
           <p className="text-[var(--ds-fg-muted)]">{t(`${screen}Lead`)}</p>
           <p className="inline-block rounded border border-[var(--ds-border)] px-2 py-1 text-sm text-[var(--ds-fg-muted)]">
             {t('comingSoon')}
