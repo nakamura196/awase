@@ -968,11 +968,12 @@
         "en": "Document-oriented transcription (sourceDoc)"
       },
       "summary": {
-        "ja": "text の代わりに sourceDoc を使い、surface（頁）・zone（領域）・line（行）の入れ子で紙面の構造のまま翻刻します。citeStructure で「頁 > 注釈」の引用の単位を宣言します。Awase では、頁ごとに画像を結び、zone を画像上の領域として扱うことを目指しています。",
-        "en": "Instead of text, sourceDoc transcribes the document as nested surface (page), zone (region), and line elements, and citeStructure declares the citation units page > annotation. The intended display is one page per surface, with zones as regions on that page’s image."
+        "ja": "text の代わりに sourceDoc を使い、surface（頁）・zone（領域）・line（行）の入れ子で紙面の構造のまま翻刻します。citeStructure で「頁 > 注釈」の引用の単位を宣言します。Awase では、citeStructure が surface を頁と宣言していれば surface ごとに頁を作り、zone を押すとその画像上の領域を出します。",
+        "en": "Instead of text, sourceDoc transcribes the document as nested surface (page), zone (region), and line elements, and citeStructure declares the citation units page > annotation. When citeStructure declares surface as the page, Awase makes one page per surface, and choosing a zone shows that region of the page image."
       },
       "viewer": {
-        "panes": "text,image"
+        "panes": "text,image",
+        "id": "s1z2"
       },
       "expect": [
         {
@@ -990,14 +991,13 @@
           "count": 3
         },
         {
-          "selector": "[data-testid=\"image-pane\"]"
+          "selector": "[data-testid=\"image-pane\"][data-xywh=\"100,300,600,150\"]"
+        },
+        {
+          "selector": "[data-testid=\"place-box\"]"
         }
       ],
-      "status": "unsupported",
-      "note": {
-        "ja": "現状は、(1) 頁が surface ごとでなく zone ごとになる、(2) zone が画像上の領域として扱われない、(3) TEI 標準の ruby / rb / rt がルビとして表示されない、(4) surface の graphic が本文ペインに大きな画像として描かれる、の 4 点が期待どおりになりません。",
-        "en": "Today the viewer gets this wrong: pages are built per zone instead of per surface, zones are not treated as regions on the page image, standard ruby / rb / rt is not rendered as ruby, and the surface graphic is drawn as a large image inside the text pane."
-      },
+      "status": "supported",
       "citeTypes": [
         "page",
         "annotation"

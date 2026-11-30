@@ -77,6 +77,26 @@ test('choosing a line with @facs="#zone" moves the image pane to that zone', asy
   await expect(page.getByTestId('place-box')).toHaveCount(0);
 });
 
+test('sourceDoc: one page per surface, and choosing a zone shows that region of the page image', async ({ page }) => {
+  const u = encodeURIComponent(`${baseOrigin()}/cookbook/source-doc.xml`);
+  await page.goto(`/en/viewer/?u=${u}&panes=text,image`);
+  const image = page.getByTestId('image-pane');
+  const text = page.getByTestId('text-pane');
+  await expect(image).toBeVisible();
+  // three surfaces = three pages (not six zones), and the surface graphic is not drawn in the text pane
+  await expect(text.locator('tei-pb')).toHaveCount(3);
+  await expect(text.locator('img')).toHaveCount(0);
+  await expect(image).not.toHaveAttribute('data-xywh', /./);
+  await text.getByText('は夜。').click();
+  await expect(page).toHaveURL(/[?&]id=s1z2(&|$)/);
+  await expect(image).toHaveAttribute('data-xywh', '100,300,600,150');
+  await expect(page.getByTestId('place-box').locator('rect')).toHaveAttribute('y', '300');
+  // a zone on the second surface
+  await text.getByText('は夕暮れ。').click();
+  await expect(page).toHaveURL(/[?&]id=s2z1(&|$)/);
+  await expect(image).toHaveAttribute('data-xywh', '100,100,600,150');
+});
+
 test('the Cookbook page lists every recipe by category, with the status and links', async ({ page }) => {
   await page.goto('/en/cookbook/');
   await expect(page.getByRole('heading', { level: 1, name: 'Cookbook' })).toBeVisible();
@@ -86,7 +106,7 @@ test('the Cookbook page lists every recipe by category, with the status and link
   await expect(card.getByTestId('recipe-status')).toHaveAttribute('data-status', 'supported');
   await expect(card.getByRole('link', { name: 'TEI/XML' })).toHaveAttribute('href', '/cookbook/hi-rend.xml');
   await expect(card.getByRole('link', { name: 'Open in Awase' })).toHaveAttribute('href', /\/viewer\/?\?u=http.*cookbook%2Fhi-rend\.xml/);
-  await expect(page.locator('#source-doc').getByTestId('recipe-status')).toHaveAttribute('data-status', 'unsupported');
+  await expect(page.locator('#source-doc').getByTestId('recipe-status')).toHaveAttribute('data-status', 'supported');
 });
 
 test('a recipe page shows the TEI source, the chapter link and the viewer / DTS links', async ({ page }) => {
@@ -97,8 +117,6 @@ test('a recipe page shows the TEI source, the chapter link and the viewer / DTS 
   await expect(page.getByRole('link', { name: 'Open in Awase' })).toHaveAttribute('href', /\/viewer\/?\?u=http.*hi-rend\.xml/);
   await expect(page.getByRole('link', { name: 'Open in DTS catalog' })).toHaveAttribute('href', /\/dts\/?\?base=.*cookbook%2Fdts%2Findex\.json/);
   await expect(page.getByTestId('recipe-note')).toHaveCount(0);
-  await page.goto('/en/cookbook/source-doc/');
-  await expect(page.getByTestId('recipe-note')).toBeVisible();
 });
 
 test('the DTS browser opens the Cookbook entry point and lists the categories', async ({ page }) => {

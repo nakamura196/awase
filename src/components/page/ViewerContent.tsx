@@ -24,7 +24,7 @@ import { useScrollSync } from '@/components/viewer/useScrollSync';
 import { withBasePath } from '@/lib/basePath';
 import { loadSource, TeiLoadError, type LoadError, type ParallelConfig } from '@/lib/tei/load';
 import { summarizeHeader } from '@/lib/tei/header';
-import { facsId, facsTargets, pageBreaks, pageTarget, readFacsimile, textFacsElements, xmlId } from '@/lib/tei/facs';
+import { elementFacsTargets, facsId, facsTargets, pageBreaks, pageTarget, readFacsimile, textFacsElements, xmlId } from '@/lib/tei/facs';
 import { getSources, isVertical, paneShown, togglePane } from '@/lib/viewerParams';
 import { readApparatus } from '@/lib/tei/apparatus';
 import { entityId, hasEntitiesData, textEntities } from '@/lib/tei/entities';
@@ -392,7 +392,7 @@ function Column({
       const entIdx = new Map(textEntities(state.tei).map((el, i) => [el, i + 1]));
       const spIdx = new Map(textSpeeches(state.tei).map((el, i) => [el, i + 1]));
       facsEls.forEach((el, i) => {
-        const targets = facsTargets(el.getAttribute('facs'), map).filter((t) => t.region);
+        const targets = elementFacsTargets(el, map).filter((t) => t.region);
         if (!targets.length) return;
         const place: PlaceImages = { n: i + 1, kind: 'zone', targets };
         const ent = entIdx.get(el);

@@ -181,17 +181,53 @@ export function textFacsElements(tei: Document): Element[] {
   const zones = new Set<string>();
   for (const zone of Array.from(tei.getElementsByTagNameNS('*', 'zone'))) {
     const id = xmlId(zone);
-    if (id && ['ulx', 'uly', 'lrx', 'lry'].every((n) => num(zone.getAttribute(n)) !== undefined)) zones.add(id);
+    if (id && hasCoords(zone)) zones.add(id);
   }
   if (zones.size === 0) return [];
   return Array.from(tei.getElementsByTagNameNS('*', '*')).filter(
     (el) =>
-      el.hasAttribute('facs') &&
-      el.localName !== 'app' &&
-      !MILESTONES.has(el.localName) &&
-      !el.closest('teiHeader, facsimile, standOff, surface, zone') &&
-      localRefs(el.getAttribute('facs')).some((id) => zones.has(id)),
+      isSourceDocRegion(el, zones) ||
+      (el.hasAttribute('facs') &&
+        el.localName !== 'app' &&
+        !MILESTONES.has(el.localName) &&
+        !el.closest('teiHeader, facsimile, standOff, surface, zone') &&
+        localRefs(el.getAttribute('facs')).some((id) => zones.has(id))),
   );
+}
+
+const hasCoords = (zone: Element) => ['ulx', 'uly', 'lrx', 'lry'].every((n) => num(zone.getAttribute(n)) !== undefined);
+
+/**
+ * sourceDoc の中の、本文の書かれた範囲（zone）。範囲そのものが画像の上の領域なので、@facs が無くても結ぶ。
+ * 範囲を頁にした文書（addZonePageBreaks が頭に pb type="awase-zone" を足したもの）は、頁の画像として出るので除く
+ */
+function isSourceDocRegion(el: Element, zones: Set<string>): boolean {
+  if (el.localName !== 'zone' || !el.closest('sourceDoc')) return false;
+  const id = xmlId(el);
+  if (!id || !zones.has(id) || !el.textContent?.trim()) return false;
+  return !Array.from(el.children).some((c) => c.localName === 'pb' && c.getAttribute('type') === 'awase-zone');
+}
+
+/** 本文の要素が画像の上で指す範囲。sourceDoc の範囲（zone）はそれ自身、ほかの要素は @facs の先 */
+export function elementFacsTargets(el: Element, facsimile: Map<string, FacsTarget>): FacsTarget[] {
+  if (el.localName === 'zone') {
+    const t = facsimile.get(xmlId(el) ?? '');
+    return t ? [t] : [];
+  }
+  return facsTargets(el.getAttribute('facs'), facsimile);
+}
+
+/**
+ * 引用の単位の宣言（refsDecl/citeStructure）の、いちばん上の単位が surface か。
+ * 西南戦争錦絵・荘園絵図（史料編纂所）は「page = surface、annotation = zone」と宣言している。
+ * そうした文書では、面（surface）を頁にし、範囲（zone）は頁の中の領域として扱う
+ */
+export function citesSurfaceAsPage(tei: Document): boolean {
+  return Array.from(tei.getElementsByTagNameNS('*', 'citeStructure')).some((cs) => {
+    if (cs.parentElement?.localName !== 'refsDecl') return false;
+    const last = (cs.getAttribute('match') ?? '').replace(/\[[^\]]*\]/g, '').split('/').filter(Boolean).pop() ?? '';
+    return last.replace(/^[\w-]+:/, '') === 'surface';
+  });
 }
 
 /**
@@ -236,12 +272,34 @@ export function pageBreaks(tei: Document): Element[] {
 
 /**
  * 頁の目印（pb）が 1 つも無く、本文が sourceDoc の範囲（zone）に収まっている文書（PTV の絵入源氏）では、
+ * （面を頁と宣言した文書は除く。そちらは面ごとに頁の目印を足す）
  * 本文を含む範囲の頭に、その範囲を指す頁の目印を足す。足した目印は type="awase-zone" で見分ける。
  * こうすると、pb@facs の文書と同じ仕組み（頁の画像・頁の移動）がそのまま使える
  */
 export function addZonePageBreaks(tei: Document): number {
   if (tei.getElementsByTagNameNS('*', 'pb').length > 0) return 0;
   let added = 0;
+  // 面（surface）を頁と宣言した文書では、面ごとに頁の目印を足す（範囲は頁の中の領域になる）
+  if (citesSurfaceAsPage(tei)) {
+    for (const sourceDoc of Array.from(tei.getElementsByTagNameNS('*', 'sourceDoc'))) {
+      for (const surface of Array.from(sourceDoc.getElementsByTagNameNS('*', 'surface'))) {
+        if (surface.parentElement?.closest('surface')) continue;
+        let sid = xmlId(surface);
+        if (!sid) {
+          sid = `awase-surface-${added + 1}`;
+          surface.setAttribute('xml:id', sid);
+        }
+        const pb = tei.createElementNS(surface.namespaceURI, 'pb');
+        pb.setAttribute('facs', `#${sid}`);
+        const n = surface.getAttribute('n');
+        if (n) pb.setAttribute('n', n);
+        pb.setAttribute('type', 'awase-surface');
+        surface.insertBefore(pb, surface.firstChild);
+        added++;
+      }
+    }
+    if (added > 0) return added;
+  }
   for (const sourceDoc of Array.from(tei.getElementsByTagNameNS('*', 'sourceDoc'))) {
     for (const zone of Array.from(sourceDoc.getElementsByTagNameNS('*', 'zone'))) {
       const id = xmlId(zone);
