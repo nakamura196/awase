@@ -12,15 +12,13 @@
         </availability>
       </publicationStmt>
       <sourceDesc>
-        <p>Born digital. Dummy text written for the Awase Cookbook.</p>
+        <p>Dummy text written for the Awase Cookbook. The page image is <ref target="https://dl.ndl.go.jp/pid/2585098">[源氏物語]. [1]</ref>, National Diet Library, Japan (Public Domain Mark), used only to show how a page links to an image.</p>
       </sourceDesc>
     </fileDesc>
   </teiHeader>
   <facsimile>
-    <surface xml:id="s1" ulx="0" uly="0" lrx="800" lry="600">
-      <graphic url="images/page.svg" width="800" height="600"/>
-      <zone xml:id="z1" ulx="100" uly="100" lrx="700" lry="200"/>
-      <zone xml:id="z2" ulx="100" uly="250" lrx="700" lry="350"/>
+    <surface xml:id="s1" ulx="0" uly="0" lrx="6507" lry="3800">
+      <graphic url="https://dl.ndl.go.jp/api/iiif/2585098/R0000003/full/1200,/0/default.jpg" sameAs="https://dl.ndl.go.jp/api/iiif/2585098/R0000003" width="6507px" height="3800px" mimeType="image/jpeg"/>
     </surface>
   </facsimile>
   <text>

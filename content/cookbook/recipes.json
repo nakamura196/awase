@@ -825,8 +825,8 @@
         "en": "Page images (pb@facs)"
       },
       "summary": {
-        "ja": "facsimile の surface に画像（graphic）を置き、pb の @facs で頁と結びます。Awase は image ペインに頁の画像を出し、頁の札を押すとその頁の画像に切り替わります。",
-        "en": "A surface in facsimile holds an image (graphic) and @facs on pb links a page to it. Awase shows the page image in the image pane and switches to it when you click the page label."
+        "ja": "facsimile の surface に画像（graphic）を置き、pb の @facs で頁と結びます。Awase は image ペインに頁の画像を出し、頁の札を押すとその頁の画像に切り替わります。（画像は国立国会図書館の『源氏物語』、パブリックドメイン）",
+        "en": "A surface in facsimile holds an image (graphic) and @facs on pb links a page to it. Awase shows the page image in the image pane and switches to it when you click the page label. (Image: [源氏物語], National Diet Library, public domain.)"
       },
       "viewer": {
         "panes": "text,image"
@@ -837,6 +837,9 @@
         },
         {
           "selector": "[data-testid=\"text-pane\"] tei-pb[data-awase-facs]"
+        },
+        {
+          "selector": "[data-testid=\"image-pane\"] img[src*=\"dl.ndl.go.jp\"]"
         }
       ],
       "status": "supported"
