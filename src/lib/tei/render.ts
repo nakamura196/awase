@@ -7,6 +7,7 @@ import { htmlAttrName, htmlTagName, isIndentation, safeUrl } from './attrs';
 import { appId, textApps } from './apparatus';
 import { entityId, textEntities } from './entities';
 import { speechId, textSpeeches } from './speech';
+import { facsId, textFacsElements } from './facs';
 import { joinStyles, readRenditions, renditionStyle, sanitizeStyle, type RenditionMap } from './style';
 
 export interface RenderContext {
@@ -20,6 +21,8 @@ export interface RenderContext {
   entityNumbers?: Map<Element, number>;
   /** 本文の発話要素（sp・said）の番号（1 から）。speech ペインの行と結ぶ id を付けるのに使う */
   speechNumbers?: Map<Element, number>;
+  /** 本文で @facs が画像の範囲を指す要素の番号（1 から）。xml:id が無ければ、画像ペインと結ぶ id を付けるのに使う */
+  facsNumbers?: Map<Element, number>;
   /** teiHeader の tagsDecl で宣言された見た目（<rendition>）。@rendition から引く */
   renditions?: RenditionMap;
 }
@@ -162,6 +165,8 @@ export function renderElement(src: Element, ctx: RenderContext): HTMLElement {
     if (!el.id) el.id = speechId(spN);
     el.setAttribute('data-awase-speech', String(spN));
   }
+  const facsN = ctx.facsNumbers?.get(src);
+  if (facsN && !el.id) el.id = facsId(facsN);
   const behavior = BEHAVIORS[src.localName];
   if (behavior?.(src, el, ctx) === false) return el;
   renderChildren(src, el, ctx);
@@ -173,12 +178,13 @@ export function renderElement(src: Element, ctx: RenderContext): HTMLElement {
  * teiHeader と facsimile・standOff は本文ペインには出さない（ヘッダーの欄・画像ペインが受け持つ）。
  */
 export function renderTeiText(tei: Document, ctx: RenderContext): DocumentFragment {
-  if (!ctx.appNumbers || !ctx.entityNumbers || !ctx.speechNumbers || !ctx.renditions) {
+  if (!ctx.appNumbers || !ctx.entityNumbers || !ctx.speechNumbers || !ctx.facsNumbers || !ctx.renditions) {
     ctx = {
       ...ctx,
       appNumbers: ctx.appNumbers ?? new Map(textApps(tei).map((app, i) => [app, i + 1])),
       entityNumbers: ctx.entityNumbers ?? new Map(textEntities(tei).map((ent, i) => [ent, i + 1])),
       speechNumbers: ctx.speechNumbers ?? new Map(textSpeeches(tei).map((sp, i) => [sp, i + 1])),
+      facsNumbers: ctx.facsNumbers ?? new Map(textFacsElements(tei).map((el, i) => [el, i + 1])),
       renditions: ctx.renditions ?? readRenditions(tei),
     };
   }

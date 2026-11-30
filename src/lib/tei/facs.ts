@@ -16,6 +16,8 @@ export interface FacsTarget {
   image?: string;
   /** 面の中の範囲 [x, y, 幅, 高さ]。無ければ面全体 */
   region?: [number, number, number, number];
+  /** 面の大きさ [幅, 高さ]（範囲と同じ座標系）。IIIF でない画像に範囲の枠を描くときに使う */
+  size?: [number, number];
 }
 
 const IIIF_IMAGE =
@@ -107,11 +109,22 @@ export function readFacsimile(tei: Document, baseUrl?: string): Map<string, Facs
     // 範囲の座標は面と同じ座標系なので、面の左上を引いて画像の中の位置にする
     const ulx = num(surface.getAttribute('ulx')) ?? 0;
     const uly = num(surface.getAttribute('uly')) ?? 0;
+    const lrx = num(surface.getAttribute('lrx'));
+    const lry = num(surface.getAttribute('lry'));
+    const gw = num(graphic?.getAttribute('width') ?? null);
+    const gh = num(graphic?.getAttribute('height') ?? null);
+    const size: FacsTarget['size'] =
+      lrx !== undefined && lry !== undefined && lrx > ulx && lry > uly
+        ? [lrx - ulx, lry - uly]
+        : gw && gh
+          ? [gw, gh]
+          : undefined;
     const base: FacsTarget = {
       manifest,
       canvas: firstUrl(surface, ['sameAs', 'source', 'facs'], baseUrl) ?? firstUrl(graphic, ['n'], baseUrl),
       service,
       image,
+      ...(size ? { size } : {}),
     };
     const sid = xmlId(surface);
     if (sid) out.set(sid, base);
@@ -149,6 +162,36 @@ export function pageTarget(
 /** 異文の箇所（app@facs）の画像。範囲が複数あれば、書かれた順にすべて。引けない参照は飛ばす */
 export function facsTargets(value: string | null | undefined, facsimile: Map<string, FacsTarget>): FacsTarget[] {
   return localRefs(value).flatMap((id) => facsimile.get(id) ?? []);
+}
+
+// 中身の無い目印。押せないので、画像の範囲とは結ばない（pb は頁の画像として別に扱う）
+const MILESTONES = new Set(['pb', 'lb', 'cb', 'gb', 'milestone', 'anchor']);
+
+/** xml:id の無い要素に付ける id（本文ペインの部品と画像ペインを結ぶ） */
+export function facsId(n: number): string {
+  return `awase-facs-${n}`;
+}
+
+/**
+ * 本文の中で、@facs が画像の上の範囲（座標のある zone）を指す要素を、文書の順に。
+ * どの要素でもよい（ab・l・seg・line・p・persName など）。異文の箇所（app）と、中身の無い目印は除く。
+ * 何番目か（1 から）は、xml:id の無い要素に付ける id（facsId）と、画像ペインの見出しに使う
+ */
+export function textFacsElements(tei: Document): Element[] {
+  const zones = new Set<string>();
+  for (const zone of Array.from(tei.getElementsByTagNameNS('*', 'zone'))) {
+    const id = xmlId(zone);
+    if (id && ['ulx', 'uly', 'lrx', 'lry'].every((n) => num(zone.getAttribute(n)) !== undefined)) zones.add(id);
+  }
+  if (zones.size === 0) return [];
+  return Array.from(tei.getElementsByTagNameNS('*', '*')).filter(
+    (el) =>
+      el.hasAttribute('facs') &&
+      el.localName !== 'app' &&
+      !MILESTONES.has(el.localName) &&
+      !el.closest('teiHeader, facsimile, standOff, surface, zone') &&
+      localRefs(el.getAttribute('facs')).some((id) => zones.has(id)),
+  );
 }
 
 /**
