@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TEI xmlns="http://www.tei-c.org/ns/1.0" xml:lang="ja">
+  <teiHeader>
+    <fileDesc>
+      <titleStmt>
+        <title>Document-oriented transcription (sourceDoc)</title>
+      </titleStmt>
+      <publicationStmt>
+        <publisher>Awase Cookbook</publisher>
+        <availability>
+          <licence target="https://creativecommons.org/publicdomain/zero/1.0/">CC0 1.0</licence>
+        </availability>
+      </publicationStmt>
+      <sourceDesc>
+        <p>Born digital. Dummy text written for the Awase Cookbook.</p>
+      </sourceDesc>
+    </fileDesc>
+    <encodingDesc>
+      <refsDecl>
+        <citeStructure unit="page" match="/TEI/sourceDoc/surface" use="@n">
+          <citeStructure unit="annotation" match="zone" use="@n" delim="."/>
+        </citeStructure>
+      </refsDecl>
+    </encodingDesc>
+  </teiHeader>
+  <sourceDoc>
+    <surface xml:id="s1" n="1" corresp="https://example.org/cookbook/canvas/1" ulx="0" uly="0" lrx="800" lry="600">
+      <graphic url="images/page.svg" width="800" height="600" mimeType="image/svg+xml"/>
+      <zone xml:id="s1z1" n="1" ulx="100" uly="100" lrx="700" lry="250" xml:lang="ja">
+        <line><seg><ruby><rb>春</rb><rt>はる</rt></ruby></seg>はあけぼの。</line>
+      </zone>
+      <zone xml:id="s1z2" n="2" ulx="100" uly="300" lrx="700" lry="450" xml:lang="ja">
+        <line><seg><ruby><rb>夏</rb><rt>なつ</rt></ruby></seg>は夜。</line>
+      </zone>
+    </surface>
+    <surface xml:id="s2" n="2" corresp="https://example.org/cookbook/canvas/2" ulx="0" uly="0" lrx="800" lry="600">
+      <graphic url="images/page.svg" width="800" height="600" mimeType="image/svg+xml"/>
+      <zone xml:id="s2z1" n="1" ulx="100" uly="100" lrx="700" lry="250" xml:lang="ja">
+        <line><seg><ruby><rb>秋</rb><rt>あき</rt></ruby></seg>は夕暮れ。</line>
+      </zone>
+      <zone xml:id="s2z2" n="2" ulx="100" uly="300" lrx="700" lry="450" xml:lang="ja">
+        <line><seg><ruby><rb>冬</rb><rt>ふゆ</rt></ruby></seg>はつとめて。</line>
+      </zone>
+    </surface>
+    <surface xml:id="s3" n="3" corresp="https://example.org/cookbook/canvas/3" ulx="0" uly="0" lrx="800" lry="600">
+      <graphic url="images/page.svg" width="800" height="600" mimeType="image/svg+xml"/>
+      <zone xml:id="s3z1" n="1" ulx="100" uly="100" lrx="700" lry="250" xml:lang="ja">
+        <line><seg><ruby><rb>月</rb><rt>つき</rt></ruby></seg>のころはさらなり。</line>
+      </zone>
+      <zone xml:id="s3z2" n="2" ulx="100" uly="300" lrx="700" lry="450" xml:lang="ja">
+        <line><seg><ruby><rb>雪</rb><rt>ゆき</rt></ruby></seg>の降りたるは言ふべきにもあらず。</line>
+      </zone>
+    </surface>
+  </sourceDoc>
+</TEI>

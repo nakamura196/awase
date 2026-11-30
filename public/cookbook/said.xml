@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TEI xmlns="http://www.tei-c.org/ns/1.0" xml:lang="en">
+  <teiHeader>
+    <fileDesc>
+      <titleStmt>
+        <title>Speech in prose (said)</title>
+      </titleStmt>
+      <publicationStmt>
+        <publisher>Awase Cookbook</publisher>
+        <availability>
+          <licence target="https://creativecommons.org/publicdomain/zero/1.0/">CC0 1.0</licence>
+        </availability>
+      </publicationStmt>
+      <sourceDesc>
+        <p>Born digital. Dummy text written for the Awase Cookbook.</p>
+      </sourceDesc>
+    </fileDesc>
+    <profileDesc>
+      <particDesc>
+        <listPerson>
+          <person xml:id="alice"><persName>Alice</persName></person>
+          <person xml:id="bob"><persName>Bob</persName></person>
+        </listPerson>
+      </particDesc>
+    </profileDesc>
+  </teiHeader>
+  <text>
+    <body>
+      <p>Alice smiled and said, <said who="#alice">Good morning.</said>
+        Bob nodded. <said who="#bob">A fine day for a walk.</said></p>
+    </body>
+  </text>
+</TEI>

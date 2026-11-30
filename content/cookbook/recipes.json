@@ -1,0 +1,1042 @@
+{
+  "categories": [
+    {
+      "id": "structure",
+      "chapter": "ST",
+      "title": {
+        "ja": "本文の構造",
+        "en": "Text structure"
+      }
+    },
+    {
+      "id": "core",
+      "chapter": "CO",
+      "title": {
+        "ja": "基本の要素",
+        "en": "Core elements"
+      }
+    },
+    {
+      "id": "verse",
+      "chapter": "VE",
+      "title": {
+        "ja": "韻文",
+        "en": "Verse"
+      }
+    },
+    {
+      "id": "drama",
+      "chapter": "DR",
+      "title": {
+        "ja": "演劇・台本",
+        "en": "Performance texts"
+      }
+    },
+    {
+      "id": "transcription",
+      "chapter": "TS",
+      "title": {
+        "ja": "一次資料の翻刻",
+        "en": "Transcription of primary sources"
+      }
+    },
+    {
+      "id": "apparatus",
+      "chapter": "TC",
+      "title": {
+        "ja": "校異",
+        "en": "Critical apparatus"
+      }
+    },
+    {
+      "id": "names",
+      "chapter": "ND",
+      "title": {
+        "ja": "人名・地名・日付",
+        "en": "Names, dates, people, and places"
+      }
+    },
+    {
+      "id": "figures",
+      "chapter": "FT",
+      "title": {
+        "ja": "表・図",
+        "en": "Tables and graphics"
+      }
+    },
+    {
+      "id": "facsimile",
+      "chapter": "PH",
+      "title": {
+        "ja": "画像との対応",
+        "en": "Facsimiles"
+      }
+    },
+    {
+      "id": "japanese",
+      "chapter": "CO",
+      "title": {
+        "ja": "日本語の組版",
+        "en": "Japanese text"
+      }
+    }
+  ],
+  "recipes": [
+    {
+      "id": "div-head-p",
+      "category": "structure",
+      "chapter": "ST",
+      "elements": [
+        "div",
+        "head",
+        "p"
+      ],
+      "title": {
+        "ja": "章・見出し・段落",
+        "en": "Divisions, headings, and paragraphs"
+      },
+      "summary": {
+        "ja": "div で本文を章や節に分け、head で見出しを付け、p で段落を書きます。Awase は見出しを太字の別の行に、段落を行を改めた塊として表示します。",
+        "en": "A div divides the text into chapters or sections, head gives a heading, and p marks a paragraph. Awase shows the heading as a bold line of its own and each paragraph as a separate block."
+      },
+      "viewer": {},
+      "expect": [
+        {
+          "selector": "[data-testid=\"text-pane\"] tei-div > tei-head",
+          "text": "Chapter One"
+        },
+        {
+          "selector": "[data-testid=\"text-pane\"] tei-p",
+          "css": {
+            "display": "block"
+          }
+        }
+      ],
+      "status": "supported"
+    },
+    {
+      "id": "lb-pb",
+      "category": "core",
+      "chapter": "CO",
+      "elements": [
+        "lb",
+        "pb"
+      ],
+      "title": {
+        "ja": "改行と改頁",
+        "en": "Line and page breaks"
+      },
+      "summary": {
+        "ja": "lb は原本の行の変わり目、pb は頁の変わり目を示す空の要素です。Awase は lb の位置で改行し、pb の @n を小さな札として本文に差し込みます。",
+        "en": "lb marks the start of a line of the source and pb the start of a page; both are empty elements. Awase breaks the line at each lb and inserts the @n of each pb as a small label in the text."
+      },
+      "viewer": {},
+      "expect": [
+        {
+          "selector": "[data-testid=\"text-pane\"] tei-lb > br",
+          "count": 3,
+          "attached": true
+        },
+        {
+          "selector": "[data-testid=\"text-pane\"] tei-pb[n=\"2\"] .awase-pb-label",
+          "text": "2"
+        }
+      ],
+      "status": "supported"
+    },
+    {
+      "id": "hi-rend",
+      "category": "core",
+      "chapter": "CO",
+      "elements": [
+        "hi"
+      ],
+      "title": {
+        "ja": "強調と文字の見た目（@rend）",
+        "en": "Highlighting with @rend"
+      },
+      "summary": {
+        "ja": "hi の @rend で、太字・斜体・上付き・下線などの見た目を記録します。Awase は bold・italic・sup・sub・underline などの値を CSS に対応させて表示します。",
+        "en": "The @rend attribute on hi records how a passage looks in the source: bold, italic, superscript, underline, and so on. Awase maps values such as bold, italic, sup, sub, and underline to CSS."
+      },
+      "viewer": {},
+      "expect": [
+        {
+          "selector": "[data-testid=\"text-pane\"] tei-hi[rend=\"bold\"]",
+          "css": {
+            "font-weight": "700"
+          }
+        },
+        {
+          "selector": "[data-testid=\"text-pane\"] tei-hi[rend=\"italic\"]",
+          "css": {
+            "font-style": "italic"
+          }
+        },
+        {
+          "selector": "[data-testid=\"text-pane\"] tei-hi[rend=\"sup\"]",
+          "css": {
+            "vertical-align": "super"
+          }
+        },
+        {
+          "selector": "[data-testid=\"text-pane\"] tei-hi[rend=\"underline\"]",
+          "css": {
+            "text-decoration-line": "underline"
+          }
+        }
+      ],
+      "status": "supported"
+    },
+    {
+      "id": "rendition",
+      "category": "core",
+      "chapter": "CO",
+      "elements": [
+        "rendition",
+        "tagsDecl",
+        "hi"
+      ],
+      "title": {
+        "ja": "見た目の宣言（@rendition）",
+        "en": "Declared styles with @rendition"
+      },
+      "summary": {
+        "ja": "tagsDecl の rendition に CSS を宣言しておき、hi の @rendition から参照します。見た目の指定を 1 か所にまとめられる書き方です。",
+        "en": "A rendition element in tagsDecl declares a CSS style once, and @rendition on hi points to it. This keeps appearance rules in one place."
+      },
+      "viewer": {},
+      "expect": [
+        {
+          "selector": "[data-testid=\"text-pane\"] tei-hi[rendition=\"#b\"]",
+          "css": {
+            "font-weight": "700"
+          }
+        }
+      ],
+      "status": "unsupported",
+      "note": {
+        "ja": "@rendition が指す宣言を読まないので、見た目が付きません。",
+        "en": "The declaration that @rendition points to is not read, so no style is applied."
+      }
+    },
+    {
+      "id": "style-attr",
+      "category": "core",
+      "chapter": "CO",
+      "elements": [
+        "p",
+        "hi"
+      ],
+      "title": {
+        "ja": "要素ごとの CSS（@style）",
+        "en": "Inline CSS with @style"
+      },
+      "summary": {
+        "ja": "要素に @style で CSS を直接書く方法です。Awase は安全のため、margin-top・margin-bottom・text-indent だけを通し、そのほかは無視します。",
+        "en": "The @style attribute puts CSS directly on an element. For safety Awase passes only margin-top, margin-bottom, and text-indent, and ignores every other property."
+      },
+      "viewer": {},
+      "expect": [
+        {
+          "selector": "[data-testid=\"text-pane\"] tei-hi[style]",
+          "css": {
+            "font-weight": "700"
+          }
+        }
+      ],
+      "status": "unsupported",
+      "note": {
+        "ja": "字下げなどは効きますが、太字など上記以外の指定は無視されます。",
+        "en": "Indentation works, but other properties such as bold are ignored."
+      }
+    },
+    {
+      "id": "list",
+      "category": "core",
+      "chapter": "CO",
+      "elements": [
+        "list",
+        "item"
+      ],
+      "title": {
+        "ja": "箇条書き",
+        "en": "Lists"
+      },
+      "summary": {
+        "ja": "list と item で、順序のない・ある一覧を書きます。Awase は項目を 1 行ずつ字下げして並べます。",
+        "en": "list and item encode unordered or ordered lists. Awase shows each item on its own indented line."
+      },
+      "viewer": {},
+      "expect": [
+        {
+          "selector": "[data-testid=\"text-pane\"] tei-list > tei-item",
+          "count": 3
+        },
+        {
+          "selector": "[data-testid=\"text-pane\"] tei-item",
+          "css": {
+            "display": "block"
+          }
+        }
+      ],
+      "status": "supported"
+    },
+    {
+      "id": "choice-sic-corr",
+      "category": "core",
+      "chapter": "CO",
+      "elements": [
+        "choice",
+        "sic",
+        "corr"
+      ],
+      "title": {
+        "ja": "誤記と訂正（sic / corr）",
+        "en": "Errors and corrections (sic / corr)"
+      },
+      "summary": {
+        "ja": "choice で、原文の誤り（sic）と編者の訂正（corr）を並べて持ちます。Awase は訂正後を見せ、点線の下線と指を置いたときの表示で誤りを示します。",
+        "en": "choice holds the error in the source (sic) and the editor’s correction (corr) side by side. Awase shows the correction, with a dotted underline and a tooltip revealing the original."
+      },
+      "viewer": {},
+      "expect": [
+        {
+          "selector": "[data-testid=\"text-pane\"] tei-choice > tei-corr",
+          "text": "received"
+        },
+        {
+          "selector": "[data-testid=\"text-pane\"] tei-choice > tei-sic",
+          "css": {
+            "display": "none"
+          }
+        }
+      ],
+      "status": "supported"
+    },
+    {
+      "id": "choice-abbr-expan",
+      "category": "core",
+      "chapter": "CO",
+      "elements": [
+        "choice",
+        "abbr",
+        "expan"
+      ],
+      "title": {
+        "ja": "略語と展開（abbr / expan）",
+        "en": "Abbreviations and expansions (abbr / expan)"
+      },
+      "summary": {
+        "ja": "略語（abbr）とその展開形（expan）を choice で対にします。Awase は展開形を見せ、略語は指を置いたときの表示に回します。",
+        "en": "choice pairs an abbreviation (abbr) with its expansion (expan). Awase displays the expansion and moves the abbreviation to the tooltip."
+      },
+      "viewer": {},
+      "expect": [
+        {
+          "selector": "[data-testid=\"text-pane\"] tei-choice > tei-expan",
+          "text": "Doctor"
+        },
+        {
+          "selector": "[data-testid=\"text-pane\"] tei-choice > tei-abbr",
+          "css": {
+            "display": "none"
+          }
+        }
+      ],
+      "status": "supported"
+    },
+    {
+      "id": "choice-orig-reg",
+      "category": "core",
+      "chapter": "CO",
+      "elements": [
+        "choice",
+        "orig",
+        "reg"
+      ],
+      "title": {
+        "ja": "原表記と正規化（orig / reg）",
+        "en": "Original and regularised forms (orig / reg)"
+      },
+      "summary": {
+        "ja": "古い綴りや異体字（orig）と、現代の標準形（reg）を choice で対にします。Awase は標準形を見せ、原表記は指を置いたときに出します。",
+        "en": "choice pairs an original spelling or variant form (orig) with a regularised form (reg). Awase displays the regularised form and shows the original on hover."
+      },
+      "viewer": {},
+      "expect": [
+        {
+          "selector": "[data-testid=\"text-pane\"] tei-choice > tei-reg",
+          "text": "which"
+        },
+        {
+          "selector": "[data-testid=\"text-pane\"] tei-choice > tei-orig",
+          "css": {
+            "display": "none"
+          }
+        }
+      ],
+      "status": "supported"
+    },
+    {
+      "id": "gap-unclear-supplied",
+      "category": "core",
+      "chapter": "CO",
+      "elements": [
+        "gap",
+        "unclear",
+        "supplied"
+      ],
+      "title": {
+        "ja": "欠字・判読困難・補足",
+        "en": "Gaps, unclear text, and supplied text"
+      },
+      "summary": {
+        "ja": "読めない箇所（gap）、読みに自信のない箇所（unclear）、編者が補った文字（supplied）を区別して記録します。Awase は欠字に記号を、判読困難に点線を、補足に角括弧を付けます。",
+        "en": "gap marks text that cannot be read, unclear marks a doubtful reading, and supplied marks text added by the editor. Awase shows a symbol for a gap, a dotted underline for unclear text, and square brackets for supplied text."
+      },
+      "viewer": {},
+      "expect": [
+        {
+          "selector": "[data-testid=\"text-pane\"] tei-gap",
+          "attached": true
+        },
+        {
+          "selector": "[data-testid=\"text-pane\"] tei-unclear",
+          "text": "maybe",
+          "css": {
+            "text-decoration-line": "underline"
+          }
+        },
+        {
+          "selector": "[data-testid=\"text-pane\"] tei-supplied",
+          "text": "lost"
+        }
+      ],
+      "status": "supported"
+    },
+    {
+      "id": "note-inline",
+      "category": "core",
+      "chapter": "CO",
+      "elements": [
+        "note"
+      ],
+      "title": {
+        "ja": "注（行内）",
+        "en": "Notes (inline)"
+      },
+      "summary": {
+        "ja": "note で注記を書きます。Awase は注を小さな文字にして括弧で囲み、本文の流れの中に見せます。",
+        "en": "note carries an annotation. Awase shows it in small type within brackets, inside the flow of the text."
+      },
+      "viewer": {},
+      "expect": [
+        {
+          "selector": "[data-testid=\"text-pane\"] tei-note",
+          "text": "A note by the editor."
+        }
+      ],
+      "status": "supported"
+    },
+    {
+      "id": "note-margin",
+      "category": "core",
+      "chapter": "CO",
+      "elements": [
+        "note"
+      ],
+      "title": {
+        "ja": "傍注・頭注（@place）",
+        "en": "Marginal notes (@place)"
+      },
+      "summary": {
+        "ja": "note の @place で、注が原本のどこに書かれていたか（margin・top など）を記録します。",
+        "en": "The @place attribute on note records where the note appears in the source, such as margin or top."
+      },
+      "viewer": {},
+      "expect": [
+        {
+          "selector": "[data-testid=\"text-pane\"] tei-note[place=\"margin\"]",
+          "css": {
+            "display": "block"
+          }
+        }
+      ],
+      "status": "unsupported",
+      "note": {
+        "ja": "@place を見ずに、行内の注と同じに表示します。",
+        "en": "@place is ignored and the note is shown inline, like an ordinary note."
+      }
+    },
+    {
+      "id": "said",
+      "category": "core",
+      "chapter": "CO",
+      "elements": [
+        "said"
+      ],
+      "title": {
+        "ja": "地の文の中の発話（said）",
+        "en": "Speech in prose (said)"
+      },
+      "summary": {
+        "ja": "地の文の中の台詞を said で囲み、@who で話者を結びます。Awase はそれらを speech ペインに集め、話者ごとの回数を数えます。",
+        "en": "said wraps direct speech inside prose, and @who links it to the speaker. Awase gathers these in the speech pane and counts them per speaker."
+      },
+      "viewer": {
+        "panes": "text,speech"
+      },
+      "expect": [
+        {
+          "selector": "[data-testid=\"text-pane\"] tei-said",
+          "text": "Good morning."
+        },
+        {
+          "selector": "[data-testid=\"speech-pane\"]"
+        }
+      ],
+      "status": "supported"
+    },
+    {
+      "id": "ref-ptr",
+      "category": "core",
+      "chapter": "CO",
+      "elements": [
+        "ref",
+        "ptr"
+      ],
+      "title": {
+        "ja": "リンク（ref / ptr）",
+        "en": "Links (ref / ptr)"
+      },
+      "summary": {
+        "ja": "ref は語句にリンクを付け、ptr は文字を伴わない指し示しです。Awase は外部の URL を別タブで開くリンクに、文書内の # 参照を同じ画面内のリンクにします。",
+        "en": "ref turns a phrase into a link and ptr is a bare pointer without text. Awase renders external URLs as links that open in a new tab and #-references as links within the page."
+      },
+      "viewer": {},
+      "expect": [
+        {
+          "selector": "[data-testid=\"text-pane\"] tei-ref a[href=\"https://tei-c.org/\"]",
+          "text": "TEI Consortium"
+        },
+        {
+          "selector": "[data-testid=\"text-pane\"] tei-ptr a"
+        }
+      ],
+      "status": "supported"
+    },
+    {
+      "id": "verse-lg-l",
+      "category": "verse",
+      "chapter": "VE",
+      "elements": [
+        "lg",
+        "l"
+      ],
+      "title": {
+        "ja": "詩・和歌（lg / l）",
+        "en": "Verse lines and stanzas (lg / l)"
+      },
+      "summary": {
+        "ja": "lg は連（まとまり）、l はその中の 1 行です。Awase は 1 行ずつ改行して表示し、連と連のあいだを空けます。",
+        "en": "lg is a line group such as a stanza and l is a single verse line. Awase puts each line on its own row and leaves a gap between stanzas."
+      },
+      "viewer": {},
+      "expect": [
+        {
+          "selector": "[data-testid=\"text-pane\"] tei-lg",
+          "count": 2
+        },
+        {
+          "selector": "[data-testid=\"text-pane\"] tei-lg > tei-l",
+          "css": {
+            "display": "block"
+          },
+          "count": 4
+        }
+      ],
+      "status": "supported"
+    },
+    {
+      "id": "drama-sp",
+      "category": "drama",
+      "chapter": "DR",
+      "elements": [
+        "sp",
+        "speaker",
+        "stage"
+      ],
+      "title": {
+        "ja": "台本（sp / speaker / stage）",
+        "en": "Drama (sp / speaker / stage)"
+      },
+      "summary": {
+        "ja": "sp は 1 回の台詞、speaker は話者名、stage はト書きです。Awase は話者名を太字、ト書きを斜体で見せ、speech ペインに台詞を話者ごとに集めます。",
+        "en": "sp is one speech, speaker the speaker’s name, and stage a stage direction. Awase shows names in bold and directions in italics, and gathers speeches per speaker in the speech pane."
+      },
+      "viewer": {
+        "panes": "text,speech"
+      },
+      "expect": [
+        {
+          "selector": "[data-testid=\"text-pane\"] tei-speaker",
+          "css": {
+            "font-weight": "700"
+          }
+        },
+        {
+          "selector": "[data-testid=\"text-pane\"] tei-stage",
+          "css": {
+            "font-style": "italic"
+          }
+        },
+        {
+          "selector": "[data-testid=\"speech-pane\"]"
+        }
+      ],
+      "status": "supported"
+    },
+    {
+      "id": "add-del",
+      "category": "transcription",
+      "chapter": "TS",
+      "elements": [
+        "add",
+        "del",
+        "subst"
+      ],
+      "title": {
+        "ja": "加筆と抹消（add / del）",
+        "en": "Additions and deletions (add / del)"
+      },
+      "summary": {
+        "ja": "書き手が消した語（del）と書き加えた語（add）を、subst で置き換えの対として記録します。Awase は抹消に取り消し線を、加筆に強調色を付けます。",
+        "en": "del marks text the writer struck out and add text the writer inserted; subst groups them as a replacement. Awase draws a strikethrough through deletions and colours additions."
+      },
+      "viewer": {},
+      "expect": [
+        {
+          "selector": "[data-testid=\"text-pane\"] tei-del",
+          "text": "old",
+          "css": {
+            "text-decoration-line": "line-through"
+          }
+        },
+        {
+          "selector": "[data-testid=\"text-pane\"] tei-add[place=\"above\"]",
+          "text": "new"
+        }
+      ],
+      "status": "supported"
+    },
+    {
+      "id": "app-lem-rdg",
+      "category": "apparatus",
+      "chapter": "TC",
+      "elements": [
+        "app",
+        "lem",
+        "rdg",
+        "listWit"
+      ],
+      "title": {
+        "ja": "校異（app / lem / rdg）",
+        "en": "Critical apparatus (app / lem / rdg)"
+      },
+      "summary": {
+        "ja": "本文の異同を app にまとめ、採用した読み（lem）と諸本の読み（rdg）を伝本（wit）に結びます。Awase は本文に lem を見せて異文箇所に点線を引き、apparatus ペインに諸本の読みを並べます。",
+        "en": "app groups the variants at one place: lem is the chosen reading and each rdg a witness’s reading, tied to witnesses by @wit. Awase shows the lem in the text with a dotted underline and lists all readings in the apparatus pane."
+      },
+      "viewer": {
+        "panes": "text,apparatus"
+      },
+      "expect": [
+        {
+          "selector": "[data-testid=\"text-pane\"] tei-app",
+          "text": "grey"
+        },
+        {
+          "selector": "[data-testid=\"apparatus-pane\"]"
+        }
+      ],
+      "status": "supported"
+    },
+    {
+      "id": "persname",
+      "category": "names",
+      "chapter": "ND",
+      "elements": [
+        "persName",
+        "listPerson"
+      ],
+      "title": {
+        "ja": "人名（persName / listPerson）",
+        "en": "Personal names (persName / listPerson)"
+      },
+      "summary": {
+        "ja": "本文の人名を persName で囲み、@ref で listPerson の人物に結びます。Awase は人名に下線を付け、entities ペインに同じ人物の出現を集めます。",
+        "en": "persName wraps a personal name in the text and @ref links it to an entry in listPerson. Awase underlines the name and collects every mention of a person in the entities pane."
+      },
+      "viewer": {
+        "panes": "text,entities"
+      },
+      "expect": [
+        {
+          "selector": "[data-testid=\"text-pane\"] tei-persname[ref=\"#p1\"]",
+          "text": "Ada"
+        },
+        {
+          "selector": "[data-testid=\"entities-pane\"]"
+        }
+      ],
+      "status": "supported"
+    },
+    {
+      "id": "placename-geo",
+      "category": "names",
+      "chapter": "ND",
+      "elements": [
+        "placeName",
+        "listPlace",
+        "geo"
+      ],
+      "title": {
+        "ja": "地名と座標（placeName / geo）",
+        "en": "Places with coordinates (placeName / geo)"
+      },
+      "summary": {
+        "ja": "listPlace の place に geo で緯度・経度を書き、本文の placeName から @ref で結びます。Awase は座標のある地名を map ペインの地図に打ちます。",
+        "en": "A place in listPlace carries latitude and longitude in geo, and placeName in the text points to it with @ref. Awase plots every place that has coordinates on the map pane."
+      },
+      "viewer": {
+        "panes": "text,map"
+      },
+      "expect": [
+        {
+          "selector": "[data-testid=\"text-pane\"] tei-placename[ref=\"#tokyo\"]",
+          "text": "Tokyo"
+        },
+        {
+          "selector": "[data-testid=\"map-pane\"]"
+        }
+      ],
+      "status": "supported"
+    },
+    {
+      "id": "date-when",
+      "category": "names",
+      "chapter": "ND",
+      "elements": [
+        "date"
+      ],
+      "title": {
+        "ja": "日付（date / @when）",
+        "en": "Dates (date / @when)"
+      },
+      "summary": {
+        "ja": "本文の日付を date で囲み、@when に ISO 形式の正規化した値を書きます。Awase は日付を timeline ペインの年表に時系列で並べます。",
+        "en": "date wraps a date in the text and @when holds its normalised ISO value. Awase arranges the dates chronologically in the timeline pane."
+      },
+      "viewer": {
+        "panes": "text,timeline"
+      },
+      "expect": [
+        {
+          "selector": "[data-testid=\"text-pane\"] tei-date[when=\"1868-10-23\"]",
+          "text": "October 1868"
+        },
+        {
+          "selector": "[data-testid=\"timeline-pane\"]"
+        }
+      ],
+      "status": "supported"
+    },
+    {
+      "id": "table",
+      "category": "figures",
+      "chapter": "FT",
+      "elements": [
+        "table",
+        "row",
+        "cell"
+      ],
+      "title": {
+        "ja": "表（table / row / cell）",
+        "en": "Tables (table / row / cell)"
+      },
+      "summary": {
+        "ja": "table・row・cell で表を書きます。Awase は罫線付きの表として表示します。",
+        "en": "table, row, and cell encode a table. Awase renders it as a bordered table."
+      },
+      "viewer": {},
+      "expect": [
+        {
+          "selector": "[data-testid=\"text-pane\"] tei-table tei-row",
+          "count": 2
+        },
+        {
+          "selector": "[data-testid=\"text-pane\"] tei-cell",
+          "css": {
+            "display": "table-cell"
+          },
+          "count": 6
+        }
+      ],
+      "status": "supported"
+    },
+    {
+      "id": "figure-graphic",
+      "category": "figures",
+      "chapter": "FT",
+      "elements": [
+        "figure",
+        "graphic",
+        "figDesc"
+      ],
+      "title": {
+        "ja": "本文中の図（figure / graphic）",
+        "en": "Figures in the text (figure / graphic)"
+      },
+      "summary": {
+        "ja": "figure の中の graphic で、本文に画像を差し込みます。Awase は @url の画像を本文に表示します。URL は TEI ファイルからの相対でも書けます。",
+        "en": "A graphic inside figure embeds an image in the text. Awase displays the image from @url, which may be relative to the TEI file."
+      },
+      "viewer": {},
+      "expect": [
+        {
+          "selector": "[data-testid=\"text-pane\"] tei-figure img"
+        }
+      ],
+      "status": "supported"
+    },
+    {
+      "id": "facs-pb-surface",
+      "category": "facsimile",
+      "chapter": "PH",
+      "elements": [
+        "facsimile",
+        "surface",
+        "graphic",
+        "pb"
+      ],
+      "title": {
+        "ja": "頁の画像（pb@facs）",
+        "en": "Page images (pb@facs)"
+      },
+      "summary": {
+        "ja": "facsimile の surface に画像（graphic）を置き、pb の @facs で頁と結びます。Awase は image ペインに頁の画像を出し、頁の札を押すとその頁の画像に切り替わります。",
+        "en": "A surface in facsimile holds an image (graphic) and @facs on pb links a page to it. Awase shows the page image in the image pane and switches to it when you click the page label."
+      },
+      "viewer": {
+        "panes": "text,image"
+      },
+      "expect": [
+        {
+          "selector": "[data-testid=\"image-pane\"]"
+        },
+        {
+          "selector": "[data-testid=\"text-pane\"] tei-pb[data-awase-facs]"
+        }
+      ],
+      "status": "supported"
+    },
+    {
+      "id": "facs-zone-line",
+      "category": "facsimile",
+      "chapter": "PH",
+      "elements": [
+        "zone",
+        "ab",
+        "facs"
+      ],
+      "title": {
+        "ja": "行と画像上の範囲の対応（zone）",
+        "en": "Lines linked to image zones (zone)"
+      },
+      "summary": {
+        "ja": "facsimile の zone で画像上の矩形を定め、ab や行の @facs でそこに結びます。文を選ぶと画像のその範囲に寄る、という使い方を想定した書き方です。",
+        "en": "A zone in facsimile defines a rectangle on the image, and @facs on ab or a line links text to it, so that choosing a passage can zoom the image to that rectangle."
+      },
+      "viewer": {
+        "panes": "text,image",
+        "id": "l1"
+      },
+      "expect": [
+        {
+          "selector": "[data-testid=\"place-images\"]"
+        }
+      ],
+      "status": "unsupported",
+      "note": {
+        "ja": "紙面領域の連動は、app@facs と z-NNN 形式の ID にしか対応していません。一般の @facs=\"#zone\" は読みません。",
+        "en": "Zone linking only works for app@facs and ids of the form z-NNN; a general @facs=\"#zone\" is not read."
+      }
+    },
+    {
+      "id": "source-doc",
+      "category": "facsimile",
+      "chapter": "PH",
+      "elements": [
+        "sourceDoc",
+        "surface",
+        "zone",
+        "line",
+        "citeStructure"
+      ],
+      "title": {
+        "ja": "紙面構造のままの翻刻（sourceDoc）",
+        "en": "Document-oriented transcription (sourceDoc)"
+      },
+      "summary": {
+        "ja": "text の代わりに sourceDoc を使い、surface（頁）・zone（領域）・line（行）の入れ子で紙面の構造のまま翻刻します。citeStructure で「頁 > 注釈」の引用の単位を宣言します。Awase では、頁ごとに画像を結び、zone を画像上の領域として扱うことを目指しています。",
+        "en": "Instead of text, sourceDoc transcribes the document as nested surface (page), zone (region), and line elements, and citeStructure declares the citation units page > annotation. The intended display is one page per surface, with zones as regions on that page’s image."
+      },
+      "viewer": {
+        "panes": "text,image"
+      },
+      "expect": [
+        {
+          "selector": "[data-testid=\"text-pane\"] tei-ruby",
+          "css": {
+            "display": "ruby"
+          }
+        },
+        {
+          "selector": "[data-testid=\"text-pane\"] tei-surface img",
+          "count": 0
+        },
+        {
+          "selector": "[data-testid=\"text-pane\"] tei-pb",
+          "count": 3
+        },
+        {
+          "selector": "[data-testid=\"image-pane\"]"
+        }
+      ],
+      "status": "unsupported",
+      "note": {
+        "ja": "現状は、(1) 頁が surface ごとでなく zone ごとになる、(2) zone が画像上の領域として扱われない、(3) TEI 標準の ruby / rb / rt がルビとして表示されない、(4) surface の graphic が本文ペインに大きな画像として描かれる、の 4 点が期待どおりになりません。",
+        "en": "Today the viewer gets this wrong: pages are built per zone instead of per surface, zones are not treated as regions on the page image, standard ruby / rb / rt is not rendered as ruby, and the surface graphic is drawn as a large image inside the text pane."
+      },
+      "citeTypes": [
+        "page",
+        "annotation"
+      ],
+      "units": [
+        {
+          "ref": "1",
+          "level": 1,
+          "citeType": "page"
+        },
+        {
+          "ref": "1.1",
+          "level": 2,
+          "parent": "1",
+          "citeType": "annotation"
+        },
+        {
+          "ref": "1.2",
+          "level": 2,
+          "parent": "1",
+          "citeType": "annotation"
+        },
+        {
+          "ref": "2",
+          "level": 1,
+          "citeType": "page"
+        },
+        {
+          "ref": "2.1",
+          "level": 2,
+          "parent": "2",
+          "citeType": "annotation"
+        },
+        {
+          "ref": "2.2",
+          "level": 2,
+          "parent": "2",
+          "citeType": "annotation"
+        },
+        {
+          "ref": "3",
+          "level": 1,
+          "citeType": "page"
+        },
+        {
+          "ref": "3.1",
+          "level": 2,
+          "parent": "3",
+          "citeType": "annotation"
+        },
+        {
+          "ref": "3.2",
+          "level": 2,
+          "parent": "3",
+          "citeType": "annotation"
+        }
+      ]
+    },
+    {
+      "id": "ruby",
+      "category": "japanese",
+      "chapter": "CO",
+      "elements": [
+        "ruby",
+        "rb",
+        "rt"
+      ],
+      "title": {
+        "ja": "ルビ（ruby / rb / rt）",
+        "en": "Ruby annotations (ruby / rb / rt)"
+      },
+      "summary": {
+        "ja": "漢字（rb）に読み（rt）を添える ruby 要素です。",
+        "en": "The ruby element attaches a reading (rt) to base text (rb)."
+      },
+      "viewer": {},
+      "expect": [
+        {
+          "selector": "[data-testid=\"text-pane\"] tei-ruby",
+          "css": {
+            "display": "ruby"
+          }
+        }
+      ],
+      "status": "unsupported",
+      "note": {
+        "ja": "青空文庫 TEI の span[type=ruby] の書き方だけを整形します。TEI 標準の ruby / rb / rt は、本文の後ろに読みが続く形で表示されます。",
+        "en": "Only the Aozora Bunko form span[type=ruby] is styled. The standard ruby / rb / rt elements show the reading inline after the base text."
+      }
+    },
+    {
+      "id": "vertical-writing",
+      "category": "japanese",
+      "chapter": "CO",
+      "elements": [
+        "p",
+        "lb"
+      ],
+      "title": {
+        "ja": "縦書き（dir=v）",
+        "en": "Vertical writing (dir=v)"
+      },
+      "summary": {
+        "ja": "日本語・中国語の古典籍は縦書きが普通です。Awase では、ビューアの dir=v を付けると、本文を右から左へ流れる縦書きで表示します。",
+        "en": "Classical Japanese and Chinese texts are normally written vertically. In Awase, adding dir=v to the viewer displays the text in vertical lines running from right to left."
+      },
+      "viewer": {
+        "dir": "v"
+      },
+      "expect": [
+        {
+          "selector": ".awase-text.is-vertical",
+          "css": {
+            "writing-mode": "vertical-rl"
+          }
+        }
+      ],
+      "status": "supported"
+    }
+  ]
+}

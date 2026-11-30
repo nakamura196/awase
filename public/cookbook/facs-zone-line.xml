@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TEI xmlns="http://www.tei-c.org/ns/1.0" xml:lang="en">
+  <teiHeader>
+    <fileDesc>
+      <titleStmt>
+        <title>Lines linked to image zones (zone)</title>
+      </titleStmt>
+      <publicationStmt>
+        <publisher>Awase Cookbook</publisher>
+        <availability>
+          <licence target="https://creativecommons.org/publicdomain/zero/1.0/">CC0 1.0</licence>
+        </availability>
+      </publicationStmt>
+      <sourceDesc>
+        <p>Born digital. Dummy text written for the Awase Cookbook.</p>
+      </sourceDesc>
+    </fileDesc>
+  </teiHeader>
+  <facsimile>
+    <surface xml:id="s1" ulx="0" uly="0" lrx="800" lry="600">
+      <graphic url="images/page.svg" width="800" height="600"/>
+      <zone xml:id="z1" ulx="100" uly="100" lrx="700" lry="200"/>
+      <zone xml:id="z2" ulx="100" uly="250" lrx="700" lry="350"/>
+    </surface>
+  </facsimile>
+  <text>
+    <body>
+      <ab xml:id="l1" facs="#z1">The first line, linked to zone z1.</ab>
+      <ab xml:id="l2" facs="#z2">The second line, linked to zone z2.</ab>
+    </body>
+  </text>
+</TEI>
