@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TEI xmlns="http://www.tei-c.org/ns/1.0" xml:lang="en">
+  <teiHeader>
+    <fileDesc>
+      <titleStmt>
+        <title>Verse lines and stanzas (lg / l)</title>
+      </titleStmt>
+      <publicationStmt>
+        <publisher>Awase Cookbook</publisher>
+        <availability>
+          <licence target="https://creativecommons.org/publicdomain/zero/1.0/">CC0 1.0</licence>
+        </availability>
+      </publicationStmt>
+      <sourceDesc>
+        <p>Born digital. Dummy text written for the Awase Cookbook.</p>
+      </sourceDesc>
+    </fileDesc>
+  </teiHeader>
+  <text>
+    <body>
+      <lg type="stanza">
+        <l>The first line of the first stanza,</l>
+        <l>the second line of the first stanza.</l>
+      </lg>
+      <lg type="stanza">
+        <l>The first line of the second stanza,</l>
+        <l>the second line of the second stanza.</l>
+      </lg>
+    </body>
+  </text>
+</TEI>

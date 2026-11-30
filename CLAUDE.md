@@ -23,6 +23,12 @@ Awase は TEI の統合ビューア（Next.js の静的書き出し、GitHub Pag
 2. **お知らせ** — `content/news/<id>.md` を 1 つ置く（日英の見出しと 2〜3 文の本文、関連するユースケースの `usecases:`。書き方は `content/news/README.md`）。
    1 件 1 ファイルなので、並行する PR どうしがぶつからない。載せない判断（小さな修正・内部の作り替え）もよいが、PR の本文に理由を書く。
 
+## 生成物（お知らせ・Cookbook の DTS）
+
+`src/lib/news.generated.json` と `public/cookbook/dts/` は git に入れず、`npm run news` と `npm run cookbook` が作る。
+`npm run dev` / `build` / `test` / `lint` は先に自動で走らせる。`npx next dev` や `npx playwright test` を直接動かすときは、先に両方を手で実行する
+（`npx vitest run` は globalSetup が Cookbook の分を作る）。
+
 ## ページを足したら、引数なしで開いたときの画面（入口）を確かめる
 
 ページの一覧は `src/app/[locale]/` から自動で拾うので、テストを書き足す必要はない（`[id]` のような動的なページは対象外）。
