@@ -77,7 +77,7 @@ function expandConfig(index: number, config: ParallelConfig) {
 
 type State =
   | { status: 'loading' }
-  | { status: 'ready'; tei: Document }
+  | { status: 'ready'; tei: Document; text: string }
   | { status: 'error'; error: LoadError };
 
 function ErrorMessage({ error }: { error: LoadError }) {
@@ -272,7 +272,7 @@ function Column({
     loadSource(src, ac.signal)
       .then((loaded) => {
         if (loaded.kind === 'config') expandConfig(index, loaded.config);
-        else setState({ status: 'ready', tei: loaded.tei });
+        else setState({ status: 'ready', tei: loaded.tei, text: loaded.text });
       })
       .catch((e) => {
         if ((e as Error).name === 'AbortError') return;
@@ -422,7 +422,7 @@ function Column({
       <div className="flex shrink-0 items-start gap-2">
         <div className="min-w-0 flex-1">
           {state.status === 'ready' && header ? (
-            <HeaderPanel header={header} sourceUrl={src} headingLevel={count > 1 ? 2 : 1} />
+            <HeaderPanel header={header} sourceUrl={src} sourceText={state.text} headingLevel={count > 1 ? 2 : 1} />
           ) : (
             <p className="break-all text-sm text-[var(--ds-fg-muted)]">{src}</p>
           )}
