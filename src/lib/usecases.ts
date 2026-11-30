@@ -161,6 +161,46 @@ export const videoOf = (u: UseCase, locale: Locale): string | undefined =>
 
 export const USE_CASES: UseCase[] = [
   {
+    id: 'seinan-nishikie-source-doc',
+    added: '2026-11-30',
+    title: {
+      ja: '西南戦争錦絵『【西郷隆盛】前功記 征韓議論図』（三枚続の紙面ごとの頁と、文字の領域）',
+      en: 'Satsuma Rebellion nishiki-e “Zenkōki: Seikan Giron-zu” (one page per sheet of a triptych, with text regions)',
+    },
+    note: {
+      ja: '明治 10 年（1877）届出の大判錦絵三枚続の TEI/XML です。本文は sourceDoc に書かれ、紙面（surface）ごとに 1 頁、題箋・人物名・賛などの文字の領域（zone）35 か所が画像上の枠になります。領域を押すと画像がその箇所に寄り、ルビ（TEI の ruby）は本文の中に並べて表示されます。海の見える杜美術館蔵。',
+      en: 'TEI/XML of a three-sheet ōban nishiki-e registered in 1877. The text is encoded in sourceDoc: each sheet (surface) becomes one page, and 35 text regions (zone) such as the title cartouche, figure names and the inscription become boxes on the image. Selecting a region moves the image to it, and TEI ruby glosses are shown inline. Collection of the Umi-Mori Art Museum.',
+    },
+    open: {
+      page: 'viewer',
+      u: 'https://www.hi.u-tokyo.ac.jp/collection/digitalgallery/dc/api/tei/seinan/2014-007.xml',
+      dir: 'v',
+      id: 'z2-1',
+    },
+    features: ['text', 'image'],
+    site: 'https://www.hi.u-tokyo.ac.jp/collection/digitalgallery/dc/ja/s/seinan/item/2014-007/',
+  },
+  {
+    id: 'shoen-ezu-source-doc',
+    added: '2026-11-30',
+    title: {
+      ja: '荘園絵図『舎那院御領之絵図』（境界の書き込みと画像の領域の対応）',
+      en: 'Estate map “Shanain Goryō no Ezu” (boundary inscriptions linked to image regions)',
+    },
+    note: {
+      ja: '建永 2 年（1207）の荘園絵図を 1905 年に写した模写の TEI/XML です。境界の方位・長さ・隣接地の書き込みと裏書の 20 か所が、sourceDoc の領域（zone）と行（line）として書かれています。釈文の行を押すと、縦横約 1.5 m の絵図の中で、その書き込みの位置に画像が寄ります。東京大学史料編纂所蔵。',
+      en: 'TEI/XML of a 1905 copy of an estate map dated 1207. Twenty inscriptions, namely the notes giving the direction and length of each boundary and the neighbouring holders plus the endorsement on the back, are encoded as sourceDoc regions (zone) and lines. Selecting a line of the transcription moves the image to that inscription on the map, which is about 1.5 m square. Collection of the Historiographical Institute, the University of Tokyo.',
+    },
+    open: {
+      page: 'viewer',
+      u: 'https://www.hi.u-tokyo.ac.jp/collection/digitalgallery/dc/api/tei/shoen/ho_172.xml',
+      dir: 'v',
+      id: 'z1-13',
+    },
+    features: ['text', 'image'],
+    site: 'https://www.hi.u-tokyo.ac.jp/collection/digitalgallery/dc/ja/s/shoen/item/ho_172/',
+  },
+  {
     id: 'koui-genji-apparatus',
     added: '2026-10-20',
     title: {
