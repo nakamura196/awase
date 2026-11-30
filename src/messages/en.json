@@ -330,6 +330,7 @@
     "date": "Date",
     "availability": "Availability",
     "source": "Source",
+    "openXmlLink": "Open XML",
     "openXmlHint": "Open the XML in a new tab",
     "saveXml": "Save",
     "saveXmlHint": "Save as {name}",
@@ -395,7 +396,9 @@
     "timeline": "Timeline",
     "timelineCount": "{count} timeline entries",
     "changeSource": "Open another",
-    "vrm": "Read aloud"
+    "vrm": "Read aloud",
+    "xml": "XML",
+    "xmlLines": "{count} lines"
   },
   "Model": {
     "title": "3D model",

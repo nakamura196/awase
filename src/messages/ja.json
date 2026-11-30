@@ -330,6 +330,7 @@
     "date": "日付",
     "availability": "利用条件",
     "source": "底本",
+    "openXmlLink": "XML を開く",
     "openXmlHint": "新しいタブで XML を開く",
     "saveXml": "保存",
     "saveXmlHint": "{name} として保存する",
@@ -395,7 +396,9 @@
     "timeline": "年表",
     "timelineCount": "年表 {count} 件",
     "changeSource": "別の資料を開く",
-    "vrm": "読み上げ"
+    "vrm": "読み上げ",
+    "xml": "XML",
+    "xmlLines": "{count} 行"
   },
   "Model": {
     "title": "3D モデル",

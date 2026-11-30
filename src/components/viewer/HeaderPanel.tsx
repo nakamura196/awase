@@ -83,7 +83,7 @@ export default function HeaderPanel({
         </dl>
       </details>
       <a href={sourceUrl} target="_blank" rel="noopener noreferrer" className={buttonClass} title={t('openXmlHint')}>
-        XML
+        {t('openXmlLink')}
       </a>
       {sourceText != null && (
         <button

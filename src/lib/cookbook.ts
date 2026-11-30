@@ -1,6 +1,7 @@
 import registry from '../../content/cookbook/recipes.json';
 import { withBasePath } from '@/lib/basePath';
 import { SITE_URL } from '@/lib/site';
+import { paneShown, togglePane } from '@/lib/viewerParams';
 
 // The Cookbook: small dummy TEI files, one TEI feature each, listed in content/cookbook/recipes.json.
 // To add a recipe, put the TEI at public/cookbook/<id>.xml and describe it in the registry; the pages, the static DTS
@@ -61,11 +62,17 @@ export const xmlPathOf = (r: Recipe): string => `/cookbook/${r.id}.xml`;
 /** Link to the TEI file inside the site */
 export const xmlHrefOf = (r: Recipe): string => withBasePath(xmlPathOf(r));
 
+const withXmlPane = (panes?: string): string => {
+  const current = panes ?? null;
+  return (paneShown(current, 'xml') ? current : togglePane(current, 'xml')) ?? '';
+};
+
 /** The viewer needs an absolute URL for ?u=. `origin` is the site's origin (the page's own origin once mounted) */
 export function viewerHrefOf(r: Recipe, origin: string = SITE_URL): string {
   const q = [`u=${encodeURIComponent(origin + withBasePath(xmlPathOf(r)))}`];
   if (r.viewer.dir) q.push(`dir=${r.viewer.dir}`);
-  if (r.viewer.panes) q.push(`panes=${r.viewer.panes}`);
+  // Recipes open with the XML pane so the markup can be compared with the display (the recipe's own panes stay)
+  q.push(`panes=${withXmlPane(r.viewer.panes)}`);
   if (r.viewer.id) q.push(`id=${encodeURIComponent(r.viewer.id)}`);
   return `/viewer?${q.join('&')}`;
 }

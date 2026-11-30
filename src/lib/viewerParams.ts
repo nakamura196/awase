@@ -75,7 +75,7 @@ export function resolveLegacyRedirect(search: string, hash: string): { path: '/v
 // 本文の横に出せるペイン。panes を書かなければ、使えるものを全部出す（OPT_IN_PANES は除く）
 export const OPTIONAL_PANES = ['image', 'model', 'apparatus', 'entities', 'speech', 'map', 'timeline'] as const;
 // 重い読み込みを伴うので、panes に明示したときだけ出すペイン（panes を書かなければ出さない）
-export const OPT_IN_PANES = ['vrm'] as const;
+export const OPT_IN_PANES = ['vrm', 'xml'] as const;
 export type OptionalPane = (typeof OPTIONAL_PANES)[number] | (typeof OPT_IN_PANES)[number];
 
 const isOptIn = (name: OptionalPane) => (OPT_IN_PANES as readonly string[]).includes(name);
