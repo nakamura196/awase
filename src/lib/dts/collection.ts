@@ -34,6 +34,10 @@ export interface DtsNode {
   document?: string;
   /** 引用構造（複数あれば tree で選ぶ） */
   citationTrees: CitationTree[];
+  /** Document が返せる形（mediaType）。書いていないサーバもある */
+  mediaTypes?: string[];
+  /** 資料全体のファイルの URL（Resource の download） */
+  download?: string;
 }
 
 export interface DtsCollection extends DtsNode {
@@ -120,6 +124,10 @@ export function parseNode(json: unknown): DtsNode | null {
     navigation: str(json.navigation) ?? str(json['dts:references']),
     document: str(json.document) ?? str(json['dts:passage']),
     citationTrees: citationTrees(json.citationTrees),
+    mediaTypes: Array.isArray(json.mediaTypes)
+      ? json.mediaTypes.filter((v): v is string => typeof v === 'string')
+      : undefined,
+    download: str(json.download),
   };
 }
 

@@ -59,3 +59,13 @@ export function nodeTarget(node: { id: string; collection?: string }, entryUrl: 
   if (!node.collection) return node.id;
   return resolveUrl(expandTemplate(node.collection, {}), entryUrl);
 }
+
+/**
+ * ブラウザで中身を読める形で本文を取るときの mediaType。
+ * サーバが返せる形（mediaTypes）を書いていて、そこに application/xml が無ければ付けない
+ * （付けると「その形は無い」と 404 になる。史料編纂所の DTS は application/tei+xml だけ）
+ */
+export function xmlMediaType(mediaTypes?: string[]): string | undefined {
+  if (!mediaTypes || mediaTypes.length === 0) return 'application/xml';
+  return mediaTypes.includes('application/xml') ? 'application/xml' : undefined;
+}

@@ -4,7 +4,7 @@ import path from 'node:path';
 import { parseEntry } from './entry';
 import { parseCollection, parseDublinCore, parseNavigationResource } from './collection';
 import { buildTree, parseNavigation, shortLabel } from './navigation';
-import { collectionUrl, documentUrl, navigationUrl, nodeTarget } from './urls';
+import { collectionUrl, documentUrl, navigationUrl, nodeTarget, xmlMediaType } from './urls';
 import { looksLikeUrl, resolveUrl } from './url';
 import { nextPage } from './json';
 
@@ -119,6 +119,24 @@ describe('URL の組み立て', () => {
     expect(documentUrl(r.document!, ENTRY_URL, r.id, 'waka-001', 'waka', 'application/xml')).toBe(
       'https://genji.ldas.jp/api/v2/dts/document?resource=urn:kouigenjimonogatari.1&ref=waka-001&tree=waka&mediaType=application%2Fxml',
     );
+  });
+  it('XML のリンクの mediaType は、サーバが返せる形のときだけ付ける', () => {
+    // mediaTypes を書いていないサーバ（校異源氏）は、これまでどおり application/xml を付ける
+    expect(xmlMediaType(undefined)).toBe('application/xml');
+    expect(xmlMediaType(['application/tei+xml', 'application/xml'])).toBe('application/xml');
+    // 史料編纂所の DTS は application/tei+xml だけ。付けると 404 になる
+    expect(xmlMediaType(['application/tei+xml'])).toBeUndefined();
+  });
+  it('Resource の mediaTypes と download を読む', () => {
+    const r = parseCollection({
+      '@id': 'seinan/1990-032-001',
+      '@type': 'Resource',
+      title: '鹿児島暴徒図',
+      mediaTypes: ['application/tei+xml'],
+      download: 'https://example.org/api/tei/seinan/1990-032-001.xml',
+    })!;
+    expect(r.mediaTypes).toEqual(['application/tei+xml']);
+    expect(r.download).toBe('https://example.org/api/tei/seinan/1990-032-001.xml');
   });
   it('Navigation の応答から、資料と tree を取り出す', () => {
     const url = 'https://genji.ldas.jp/api/v2/dts/navigation?resource=urn:kouigenjimonogatari.1&down=1&tree=waka';
