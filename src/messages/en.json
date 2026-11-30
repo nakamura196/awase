@@ -143,6 +143,8 @@
     "title": "Catalog (DTS)",
     "lead": "Browse DTS (Distributed Text Services) collections and open a chosen text in the viewer.",
     "baseLabel": "DTS entry endpoint URL",
+    "baseCurrent": "Entry point",
+    "baseChange": "Change",
     "open": "Open",
     "examples": "Example Endpoints",
     "exampleKoui": "Kōi Genji Monogatari Text DB",
