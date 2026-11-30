@@ -5,6 +5,7 @@ import { buttonClass } from '@nakamura196/react-ui';
 import { Link } from '@/i18n/routing';
 import CommonLayout from '@/components/layout/Common';
 import PageContainer from '@/components/layout/PageContainer';
+import PageHero from '@/components/layout/PageHero';
 import CopyLinkButton from '@/components/page/CopyLinkButton';
 import StatusBadge from '@/components/cookbook/StatusBadge';
 import { useOrigin } from '@/components/cookbook/useOrigin';
@@ -23,24 +24,15 @@ export default function CookbookRecipeContent({ id, source }: { id: string; sour
 
   return (
     <CommonLayout>
+      <PageHero
+        back={<Link href="/cookbook">← {t('back')}</Link>}
+        title={r.title[locale]}
+        sub={category?.title[locale]}
+      />
       <PageContainer width="text" className="space-y-8">
-        <p className="text-sm">
-          <Link href="/cookbook" className={linkClass}>
-            ← {t('back')}
-          </Link>
-        </p>
-        <header className="space-y-3">
-          <h1 className="text-3xl font-bold text-[var(--ds-fg)] [font-family:var(--ds-font-serif)]">{r.title[locale]}</h1>
-          <div className="flex flex-wrap items-center gap-2">
-            <StatusBadge status={r.status} />
-            {category && (
-              <span className="text-xs px-2 py-0.5 rounded-full border border-[var(--ds-border)] text-[var(--ds-fg-muted)]">
-                {category.title[locale]}
-              </span>
-            )}
-          </div>
-        </header>
-
+        <div>
+          <StatusBadge status={r.status} />
+        </div>
         <p className="leading-relaxed text-[var(--ds-fg)]">{r.summary[locale]}</p>
 
         {r.note && (

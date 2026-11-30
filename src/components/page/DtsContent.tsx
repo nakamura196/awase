@@ -197,7 +197,7 @@ function RawLink({ href, label }: { href: string; label: string }) {
 }
 
 /**
- * 本文の入口。u は viewer / xsl に渡す URL、xml はブラウザで読める形（mediaType=application/xml）の URL。
+ * 本文の入口。u は viewer に渡す URL（XSL などの表示スタイルはビューアの中で選ぶ）、xml はブラウザで読める形（mediaType=application/xml）の URL。
  * download は資料全体のファイル（Resource の download）。無ければ、xml と違うときだけ u を出す
  */
 function OpenLinks({ u, xml, download }: { u: string; xml: string; download?: string }) {
@@ -206,9 +206,6 @@ function OpenLinks({ u, xml, download }: { u: string; xml: string; download?: st
     <span className="inline-flex flex-wrap gap-1">
       <Link href={{ pathname: '/viewer', query: { u } }} className={linkCls}>
         {t('openViewer')}
-      </Link>
-      <Link href={{ pathname: '/xsl', query: { u } }} className={linkCls}>
-        {t('openXsl')}
       </Link>
       <RawLink href={xml} label={t('openXml')} />
       {download ? (
@@ -542,7 +539,7 @@ function DtsBody({ base, target, tree, intro }: { base: string; target: string |
 
   const members = state.status === 'ready' ? [...state.collection.members, ...(more?.members ?? [])] : [];
   return (
-    <CommonLayout portal>
+    <CommonLayout>
       <PageHero title={t('title')} sub={t('lead')} />
       <div className="container mx-auto space-y-5 px-4 py-8">
         {intro || state.status === 'error' ? (
@@ -588,7 +585,7 @@ function DtsBody({ base, target, tree, intro }: { base: string; target: string |
           <>
             <Breadcrumbs base={base} collection={state.collection} entryUrl={state.entryUrl} />
             <Panel as="section" className="space-y-2 px-5 py-4">
-              <h2 className="flex flex-wrap items-center gap-2 text-xl font-semibold [font-family:var(--ds-font-serif)]">
+              <h2 className="flex flex-wrap items-center gap-2 text-xl font-semibold">
                 {state.collection.title}
                 <RawLink href={state.collectionUrl} label={t('json')} />
               </h2>

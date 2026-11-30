@@ -139,7 +139,7 @@ test('根のコレクションが子を並べ、たどると url= が変わる',
   expect(errors).toEqual([]);
 });
 
-test('資料は引用できる単位と viewer / XSL への入口を出す', async ({ page }) => {
+test('資料は引用できる単位と viewer への入口を出す（XSL の入口は出さない）', async ({ page }) => {
   await page.goto(open(`&url=${encodeURIComponent(RES_URL)}`));
   await expect(page.getByRole('heading', { level: 2, name: /桐壺/ })).toBeVisible();
   await expect(page.getByText('page > line')).toBeVisible();
@@ -151,7 +151,8 @@ test('資料は引用できる単位と viewer / XSL への入口を出す', asy
   const whole = `${BASE}/document?resource=${RES}`;
   const viewerLink = page.getByRole('link', { name: 'viewer で開く' }).first();
   await expect(viewerLink).toHaveAttribute('href', new RegExp(`/viewer/\\?u=${encodeURIComponent(whole).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`));
-  await expect(page.getByRole('link', { name: 'XSL で開く' }).first()).toHaveAttribute('href', /\/xsl\/\?u=/);
+  // Display styles (XSL included) are chosen inside the viewer
+  await expect(page.getByRole('link', { name: 'XSL で開く' })).toHaveCount(0);
 
   // 単位 5 の viewer リンクは ref=5 付き
   const unit5 = items.getByRole('link', { name: 'viewer で開く' }).first();

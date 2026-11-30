@@ -5,6 +5,7 @@ import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import CommonLayout from '@/components/layout/Common';
 import PageContainer from '@/components/layout/PageContainer';
+import PageHero from '@/components/layout/PageHero';
 import ImagePane from '@/components/viewer/ImagePane';
 import { diffChars, similarity } from '@/lib/compare/diff';
 import { readManifest, type CompareManifest } from '@/lib/compare/manifest';
@@ -90,13 +91,11 @@ function Entry() {
     });
   const open = (s: readonly [Side, Side]) => router.push(`${pathname}?${buildParams([s[0], s[1]]).toString()}`);
   return (
-    <PageContainer className="space-y-8 py-6">
-      <header className="space-y-2">
-        <h1 className="text-3xl font-bold text-[var(--ds-fg)] [font-family:var(--ds-font-serif)]">{t('title')}</h1>
-        <p className="text-sm sm:text-base leading-relaxed text-[var(--ds-fg-muted)]">{t('lead')}</p>
-      </header>
+    <>
+    <PageHero title={t('title')} sub={t('lead')} />
+    <PageContainer className="space-y-8">
       <form
-        className="space-y-4 rounded-xl border border-[var(--ds-border)] bg-[var(--ds-surface)] p-5 sm:p-6 shadow-xs"
+        className="space-y-4 rounded-md border border-[var(--aw-panel-border)] bg-[var(--aw-panel)] p-5 sm:p-6"
         onSubmit={(e) => {
           e.preventDefault();
           open(sides);
@@ -158,6 +157,7 @@ function Entry() {
         </ul>
       </section>
     </PageContainer>
+    </>
   );
 }
 

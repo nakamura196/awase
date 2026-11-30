@@ -1,17 +1,16 @@
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 
-// fullScreen: ビューアのように画面の高さに収めるページ。帯を細くし、フッターを出さない。
-// ページ全体はスクロールさせず、中の枠（本文・画像・異文）がそれぞれスクロールする
-// portal: the "search / database portal" look (dark blue header, grey ground). Tried on /dts first.
+// Every page uses the "search / database portal" look of the ldas-design-system guideline:
+// dark blue header, grey ground (--aw-page), white panels on it.
+// fullScreen: pages that fit the screen height, like the viewer. Lower header, no footer.
+// The page itself does not scroll; the panes inside (text, image, apparatus) scroll on their own.
 export default function CommonLayout({
   children,
   fullScreen = false,
-  portal = false,
 }: {
   children: React.ReactNode;
   fullScreen?: boolean;
-  portal?: boolean;
 }) {
   if (fullScreen) {
     return (
@@ -22,8 +21,8 @@ export default function CommonLayout({
     );
   }
   return (
-    <div className={`flex flex-col min-h-screen ${portal ? 'bg-[var(--aw-page)]' : ''}`}>
-      <Header portal={portal} />
+    <div className="flex min-h-screen flex-col bg-[var(--aw-page)]">
+      <Header />
       {/* overflow-hidden だとスクロールの枠になり、中の sticky が効かない。clip は切るだけで枠にならない */}
       <main className="flex-1 flex overflow-clip">
         <div className="w-full flex flex-col">

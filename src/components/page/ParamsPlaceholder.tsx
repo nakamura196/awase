@@ -5,6 +5,7 @@ import { useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import CommonLayout from '@/components/layout/Common';
 import PageContainer from '@/components/layout/PageContainer';
+import PageHero from '@/components/layout/PageHero';
 
 interface Props {
   /** messages の Placeholder.<screen> の名前（compare / xsl / dts） */
@@ -46,14 +47,11 @@ export default function ParamsPlaceholder({ screen, params }: Props) {
   const t = useTranslations('Placeholder');
   return (
     <CommonLayout>
+      <PageHero title={t(`${screen}Title`)} sub={t(`${screen}Lead`)} />
       <PageContainer className="space-y-6">
-        <header className="space-y-2">
-          <h1 className="text-3xl font-bold text-[var(--ds-fg)] [font-family:var(--ds-font-serif)]">{t(`${screen}Title`)}</h1>
-          <p className="text-[var(--ds-fg-muted)]">{t(`${screen}Lead`)}</p>
-          <p className="inline-block rounded border border-[var(--ds-border)] px-2 py-1 text-sm text-[var(--ds-fg-muted)]">
-            {t('comingSoon')}
-          </p>
-        </header>
+        <p className="inline-block rounded border border-[var(--aw-panel-border)] bg-[var(--aw-panel)] px-2 py-1 text-sm text-[var(--ds-fg-muted)]">
+          {t('comingSoon')}
+        </p>
         <section className="space-y-2">
           <h2 className="text-lg font-semibold text-[var(--ds-fg)]">{t('paramsHeading')}</h2>
           {/* useSearchParams は静的書き出しでは Suspense の中で使う */}

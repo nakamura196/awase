@@ -44,7 +44,7 @@ export default function HeaderPanel({
 
   return (
     <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-      <Heading className="text-base sm:text-lg font-bold text-[var(--ds-fg)]" style={{ fontFamily: 'var(--ds-font-serif)' }}>
+      <Heading className="text-base sm:text-lg font-bold text-[var(--ds-fg)]">
         {header.title || t('untitled')}
       </Heading>
       {header.authors.length > 0 && <p className="text-xs sm:text-sm text-[var(--ds-fg-muted)]">{header.authors.join(', ')}</p>}

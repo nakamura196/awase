@@ -7,6 +7,7 @@ import { useTheme } from 'next-themes';
 import { Link, usePathname, useRouter } from '@/i18n/routing';
 import CommonLayout from '@/components/layout/Common';
 import PageContainer from '@/components/layout/PageContainer';
+import PageHero from '@/components/layout/PageHero';
 import ImagePane, { type PlaceImages } from '@/components/viewer/ImagePane';
 import EntitiesPane from '@/components/viewer/EntitiesPane';
 import SpeechPane from '@/components/viewer/SpeechPane';
@@ -556,13 +557,11 @@ function Entry() {
   const router = useRouter();
   const [url, setUrl] = useState('');
   return (
-    <PageContainer className="space-y-8 py-6">
-      <header className="space-y-2">
-        <h1 className="text-3xl font-bold text-[var(--ds-fg)] [font-family:var(--ds-font-serif)]">{t('title')}</h1>
-        <p className="text-sm sm:text-base leading-relaxed text-[var(--ds-fg-muted)]">{t('lead')}</p>
-      </header>
+    <>
+    <PageHero title={t('title')} sub={t('lead')} />
+    <PageContainer className="space-y-8">
       <form
-        className="flex flex-col sm:flex-row gap-2.5 rounded-xl border border-[var(--ds-border)] bg-[var(--ds-surface)] p-4 sm:p-5 shadow-xs"
+        className="flex flex-col sm:flex-row gap-2.5 rounded-md border border-[var(--aw-panel-border)] bg-[var(--aw-panel)] p-4 sm:p-5"
         onSubmit={(e) => {
           e.preventDefault();
           if (url.trim()) router.push({ pathname: '/xsl', query: { u: url.trim() } });
@@ -601,6 +600,7 @@ function Entry() {
         </ul>
       </section>
     </PageContainer>
+    </>
   );
 }
 

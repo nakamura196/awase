@@ -57,3 +57,19 @@ test('other JSON is refused with a message', async ({ page }) => {
   await expect(page.getByTestId('home-open-error')).toContainText('TEI/XML でも DTS でもない');
   await expect(page).toHaveURL(/\/ja\/?$/);
 });
+
+test('the two examples fill the box and open the viewer or the DTS browser', async ({ page }) => {
+  await page.route('https://genji.ldas.jp/api/v2/dts', (route) =>
+    route.fulfill({ body: fx('dts-entry.json'), contentType: 'application/json', headers: CORS }),
+  );
+  await page.route('https://tei-eaj.github.io/koui/data/01_with_wit_images.xml', (route) =>
+    route.fulfill({ body: fx('sample.xml'), contentType: 'application/xml', headers: CORS }),
+  );
+  await page.goto('/ja/');
+  const examples = page.getByTestId('home-open-examples');
+  await examples.getByRole('button', { name: /DTS/ }).click();
+  await expect(page).toHaveURL(/\/ja\/dts\/?\?base=https%3A%2F%2Fgenji\.ldas\.jp%2Fapi%2Fv2%2Fdts/);
+  await page.goto('/ja/');
+  await page.getByTestId('home-open-examples').getByRole('button', { name: /TEI/ }).click();
+  await expect(page).toHaveURL(/\/ja\/viewer\/?\?u=https%3A%2F%2Ftei-eaj\.github\.io%2Fkoui%2Fdata%2F01_with_wit_images\.xml/);
+});

@@ -10,6 +10,12 @@ import { classifyUrl, type OpenTarget } from '@/lib/openUrl';
 
 type ErrorTarget = Extract<OpenTarget, { kind: 'error' }>;
 
+// One TEI/XML file and one DTS entry point from the same work, so the two kinds are easy to compare
+export const OPEN_EXAMPLES = [
+  { key: 'exampleTei', url: 'https://tei-eaj.github.io/koui/data/01_with_wit_images.xml' },
+  { key: 'exampleDts', url: 'https://genji.ldas.jp/api/v2/dts' },
+] as const;
+
 export default function OpenUrlForm() {
   const t = useTranslations('Home');
   const router = useRouter();
@@ -17,9 +23,8 @@ export default function OpenUrlForm() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<ErrorTarget | 'invalid' | null>(null);
 
-  async function submit(e: React.FormEvent) {
-    e.preventDefault();
-    const value = url.trim();
+  async function openValue(raw: string) {
+    const value = raw.trim();
     try {
       new URL(value);
     } catch {
@@ -34,6 +39,17 @@ export default function OpenUrlForm() {
       return router.push({ pathname: '/dts', query: target.url ? { base: target.base, url: target.url } : { base: target.base } });
     }
     setError(target);
+  }
+
+  function submit(e: React.FormEvent) {
+    e.preventDefault();
+    void openValue(url);
+  }
+
+  // An example puts its URL in the box (so the kind of URL is visible) and opens it
+  function openExample(value: string) {
+    setUrl(value);
+    void openValue(value);
   }
 
   const message =
@@ -51,7 +67,7 @@ export default function OpenUrlForm() {
 
   return (
     <div className="max-w-xl mx-auto">
-      <h2 className="mb-2 text-center text-xl font-bold text-[var(--ds-fg)]" style={{ fontFamily: 'var(--ds-font-serif)' }}>
+      <h2 className="mb-2 text-center text-xl font-bold text-[var(--ds-fg)]">
         {t('openTitle')}
       </h2>
       <p className="mb-4 text-center text-sm text-[var(--ds-fg-muted)]">{t('openLead')}</p>
@@ -79,6 +95,21 @@ export default function OpenUrlForm() {
           {busy ? t('opening') : t('open')}
         </button>
       </form>
+      <p className="mt-3 flex flex-wrap items-baseline justify-center gap-x-4 gap-y-1 text-sm" data-testid="home-open-examples">
+        <span className="text-[var(--ds-fg-muted)]">{t('openExamples')}</span>
+        {OPEN_EXAMPLES.map((ex) => (
+          <button
+            key={ex.key}
+            type="button"
+            disabled={busy}
+            onClick={() => openExample(ex.url)}
+            title={ex.url}
+            className="text-[var(--aw-link)] hover:underline disabled:opacity-50"
+          >
+            {t(ex.key)}
+          </button>
+        ))}
+      </p>
     </div>
   );
 }

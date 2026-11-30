@@ -5,10 +5,10 @@ import { VideoEmbed, buttonClass } from '@nakamura196/react-ui';
 import { Link } from '@/i18n/routing';
 import CommonLayout from '@/components/layout/Common';
 import PageContainer from '@/components/layout/PageContainer';
+import PageHero from '@/components/layout/PageHero';
 import { actionHrefOf, newsById, newsVideoOf, relatedUseCasesOf } from '@/lib/news';
 import { thumbnailOf } from '@/lib/usecases';
 
-const linkClass = 'text-[var(--ds-primary)] hover:underline';
 
 // /news/<id>: お知らせ 1 件。見出し・日付・動画（無ければ関連ユースケースの画像）・本文・「試す」・関連ユースケース
 export default function NewsDetailContent({ id }: { id: string }) {
@@ -24,17 +24,12 @@ export default function NewsDetailContent({ id }: { id: string }) {
 
   return (
     <CommonLayout>
+      <PageHero
+        back={<Link href="/news">← {t('back')}</Link>}
+        title={n.title[locale]}
+        sub={<time className="tabular-nums">{n.date}</time>}
+      />
       <PageContainer width="text" className="space-y-8">
-        <p className="text-sm">
-          <Link href="/news" className={linkClass}>
-            ← {t('back')}
-          </Link>
-        </p>
-        <header className="space-y-2">
-          <time className="text-sm tabular-nums text-[var(--ds-fg-muted)]">{n.date}</time>
-          <h1 className="text-3xl font-bold text-[var(--ds-fg)] [font-family:var(--ds-font-serif)]">{n.title[locale]}</h1>
-        </header>
-
         {videoId && <VideoEmbed videoId={videoId} title={n.title[locale]} className="w-full" />}
         {cover && (
           // eslint-disable-next-line @next/next/no-img-element -- 静的書き出しなので next/image の最適化は使えない

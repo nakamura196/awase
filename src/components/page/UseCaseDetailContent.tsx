@@ -5,6 +5,7 @@ import { buttonClass } from '@nakamura196/react-ui';
 import { Link } from '@/i18n/routing';
 import CommonLayout from '@/components/layout/Common';
 import PageContainer from '@/components/layout/PageContainer';
+import PageHero from '@/components/layout/PageHero';
 import CopyLinkButton from '@/components/page/CopyLinkButton';
 import UseCaseMedia from '@/components/usecases/UseCaseMedia';
 import { newsAboutUseCase } from '@/lib/news';
@@ -25,26 +26,12 @@ export default function UseCaseDetailContent({ id }: { id: string }) {
 
   return (
     <CommonLayout>
+      <PageHero
+        back={<Link href="/usecases">← {t('back')}</Link>}
+        title={u.title[locale]}
+        sub={<span data-testid="usecase-features">{u.features.map((f) => t(`features.${f}`)).join(' · ')}</span>}
+      />
       <PageContainer width="text" className="space-y-8">
-        <p className="text-sm">
-          <Link href="/usecases" className={linkClass}>
-            ← {t('back')}
-          </Link>
-        </p>
-        <header className="space-y-3">
-          <h1 className="text-3xl font-bold text-[var(--ds-fg)] [font-family:var(--ds-font-serif)]">{u.title[locale]}</h1>
-          <ul className="flex flex-wrap gap-2">
-            {u.features.map((f) => (
-              <li
-                key={f}
-                className="text-xs px-2 py-0.5 rounded-full border border-[var(--ds-border)] text-[var(--ds-fg-muted)]"
-              >
-                {t(`features.${f}`)}
-              </li>
-            ))}
-          </ul>
-        </header>
-
         <UseCaseMedia useCase={u} locale={locale} />
 
         <p className="leading-relaxed text-[var(--ds-fg)]">{u.note[locale]}</p>
