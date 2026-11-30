@@ -1,7 +1,7 @@
 import { ThemeProvider } from '@/components/ThemeProvider'
 import { GoogleAnalytics } from '@next/third-parties/google';
 import localFont from 'next/font/local';
-import { Noto_Sans_JP, Noto_Serif_JP } from 'next/font/google';
+import { Noto_Sans_JP, Noto_Serif_JP, Source_Sans_3 } from 'next/font/google';
 
 const geistSans = localFont({
   src: './fonts/GeistVF.woff',
@@ -18,6 +18,14 @@ const geistMono = localFont({
 const notoSansJP = Noto_Sans_JP({
   subsets: ['latin'],
   variable: '--font-noto-sans',
+  display: 'swap',
+});
+// Latin text comes from Source Sans 3, the design Noto Sans JP's Latin letters are based on, so it looks the same.
+// Noto Sans JP draws ō / ū with the macron shifted onto the next letter ("Koī Genji"); Source Sans 3 draws them correctly.
+// It has no Japanese glyphs, so Japanese still falls through to Noto Sans JP.
+const sourceSans = Source_Sans_3({
+  subsets: ['latin', 'latin-ext'],
+  variable: '--font-latin-sans',
   display: 'swap',
 });
 const notoSerifJP = Noto_Serif_JP({
@@ -37,7 +45,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className={`${notoSansJP.variable} ${notoSerifJP.variable}`} suppressHydrationWarning>
+    <html lang="en" className={`${sourceSans.variable} ${notoSansJP.variable} ${notoSerifJP.variable}`} suppressHydrationWarning>
       <body className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
         <ThemeProvider
           attribute="class"

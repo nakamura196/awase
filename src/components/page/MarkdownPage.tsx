@@ -11,9 +11,11 @@ import { MarkdownContent } from '@nakamura196/react-ui';
 // - スマホでは文字を一段小さくする（prose-lg の h1 は 390px 幅では大きすぎる）
 // - 長い URL を折り返す（そのままだと画面の外にはみ出す）
 // - 見出し 2 の下に線を引き、節の区切りを見えるようにする
+// - Section headings stay smaller than the page title in the band (prose-lg's h2 is 30px, the band title 26px)
 // - 線・箇条書きの印・区切り線の色をテーマの色にそろえる（ダークモードで浮かないように）
 const docClass = [
   'max-sm:prose-base',
+  'prose-h2:text-xl sm:prose-h2:text-[1.375rem] prose-h3:text-lg',
   'prose-h2:mt-12 prose-h2:pb-2 prose-h2:border-b prose-h2:border-[var(--ds-border)]',
   'prose-h3:mt-8',
   'prose-a:[overflow-wrap:anywhere]',
