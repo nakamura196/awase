@@ -67,7 +67,7 @@ export default function OpenUrlForm() {
 
   return (
     <div className="max-w-xl mx-auto">
-      <h2 className="mb-2 text-center text-xl font-bold text-[var(--ds-fg)]" style={{ fontFamily: 'var(--ds-font-serif)' }}>
+      <h2 className="mb-2 text-center text-xl font-bold text-[var(--ds-fg)]">
         {t('openTitle')}
       </h2>
       <p className="mb-4 text-center text-sm text-[var(--ds-fg-muted)]">{t('openLead')}</p>

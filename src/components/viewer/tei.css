@@ -2,7 +2,7 @@
    既定は「中身を流す」で、塊として見せたい要素だけをここに足す。 */
 
 .awase-text {
-  font-family: var(--ds-font-serif);
+  font-family: var(--aw-font-text);
   line-height: 2;
   color: var(--ds-fg);
 }

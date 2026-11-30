@@ -48,7 +48,7 @@ export default function HomeContent() {
   return (
     <CommonLayout>
       <PageHero
-        title={<span className="text-3xl md:text-4xl [font-family:var(--ds-font-serif)]">{t('title')}</span>}
+        title={<span className="text-3xl md:text-4xl">{t('title')}</span>}
         sub={
           <>
             <p className="text-base md:text-lg text-white">{t('subtitle')}</p>

@@ -585,7 +585,7 @@ function DtsBody({ base, target, tree, intro }: { base: string; target: string |
           <>
             <Breadcrumbs base={base} collection={state.collection} entryUrl={state.entryUrl} />
             <Panel as="section" className="space-y-2 px-5 py-4">
-              <h2 className="flex flex-wrap items-center gap-2 text-xl font-semibold [font-family:var(--ds-font-serif)]">
+              <h2 className="flex flex-wrap items-center gap-2 text-xl font-semibold">
                 {state.collection.title}
                 <RawLink href={state.collectionUrl} label={t('json')} />
               </h2>
