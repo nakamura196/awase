@@ -330,6 +330,10 @@
     "date": "Date",
     "availability": "Availability",
     "source": "Source",
+    "openXmlLink": "Open XML",
+    "openXmlHint": "Open the XML in a new tab",
+    "saveXml": "Save",
+    "saveXmlHint": "Save as {name}",
     "teiUrl": "TEI URL",
     "errorFetch": "Could not fetch the TEI. Check the URL, and that the server allows cross-origin requests (CORS).",
     "errorStatus": "Could not fetch the TEI ({status}).",
@@ -392,7 +396,9 @@
     "timeline": "Timeline",
     "timelineCount": "{count} timeline entries",
     "changeSource": "Open another",
-    "vrm": "Read aloud"
+    "vrm": "Read aloud",
+    "xml": "XML",
+    "xmlLines": "{count} lines"
   },
   "Model": {
     "title": "3D model",

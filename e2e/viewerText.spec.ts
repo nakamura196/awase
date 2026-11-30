@@ -134,3 +134,41 @@ test('u を複数渡すと本文を横に並べ、閉じたり足したりでき
   await expect(columns).toHaveCount(2);
   expect(new URL(page.url()).searchParams.getAll('u')).toEqual([second, TEI_URL]);
 });
+
+test('題の横の「XML」は元の URL を新しいタブで開き、「保存」は読み込んだ本文をそのまま保存する', async ({ page }) => {
+  await page.goto(open(''));
+  await expect(page.getByRole('heading', { level: 1, name: '見本の本文' })).toBeVisible();
+
+  const xml = page.getByRole('link', { name: 'XML を開く', exact: true });
+  await expect(xml).toHaveAttribute('href', TEI_URL);
+  await expect(xml).toHaveAttribute('target', '_blank');
+
+  // 別のオリジンの本文でも保存できる（読み込み済みの文字列から作るので、元の文字列のまま）
+  const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: '保存' }).click()]);
+  expect(download.suggestedFilename()).toBe('sample.xml');
+  const saved = readFileSync(await download.path(), 'utf-8');
+  expect(saved).toBe(FIXTURE);
+});
+
+test('XML ペイン: ボタンで出し入れし、原文を色付きで見せる', async ({ page }) => {
+  await page.goto(open(''));
+  await expect(page.getByTestId('text-pane')).toBeVisible();
+  await expect(page.getByTestId('xml-pane')).toHaveCount(0);
+
+  await page.getByRole('button', { name: 'XML', exact: true }).click();
+  const xml = page.getByTestId('xml-pane');
+  await expect(xml).toBeVisible();
+  await expect(xml).toContainText('<TEI');
+  await expect(xml.locator('.awase-xml-tag').first()).toBeVisible();
+  expect(new URL(page.url()).searchParams.get('panes')).toContain('xml');
+
+  await page.getByRole('button', { name: 'XML', exact: true }).click();
+  await expect(xml).toHaveCount(0);
+});
+
+test('XML ペイン: panes=text,xml で開く', async ({ page }) => {
+  await page.goto(open('&panes=text,xml'));
+  const xml = page.getByTestId('xml-pane');
+  await expect(xml).toContainText('<TEI');
+  await expect(xml.locator('.awase-xml-attr-name').first()).toBeVisible();
+});

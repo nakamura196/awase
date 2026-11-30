@@ -3,15 +3,35 @@
 import { useTranslations } from 'next-intl';
 import { safeUrl } from '@/lib/tei/attrs';
 import type { TeiHeaderSummary } from '@/lib/tei/header';
+import { sourceFileName } from '@/lib/tei/filename';
+
+const buttonClass =
+  'rounded border border-[var(--ds-border)] bg-[var(--ds-surface)] px-2 py-0.5 text-xs text-[var(--ds-fg-muted)] hover:border-[var(--ds-primary)] hover:text-[var(--ds-fg)] transition-colors';
+
+// Save the text that is already loaded. A download attribute on a link is ignored for other origins,
+// so the file is made here from the fetched text
+function saveText(text: string, name: string) {
+  const url = URL.createObjectURL(new Blob([text], { type: 'application/xml' }));
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 0);
+}
 
 // 本文の上に出す書誌の欄。題名と著者は常に見せ、残りは開いたときだけ見せる
 export default function HeaderPanel({
   header,
   sourceUrl,
+  sourceText,
   headingLevel = 1,
 }: {
   header: TeiHeaderSummary;
   sourceUrl: string;
+  /** the TEI as fetched; shows the Save button when given */
+  sourceText?: string;
   /** 本文を並べるときは、ページの見出しの下に置くので h2 にする */
   headingLevel?: 1 | 2;
 }) {
@@ -50,7 +70,7 @@ export default function HeaderPanel({
       {header.authors.length > 0 && <p className="text-xs sm:text-sm text-[var(--ds-fg-muted)]">{header.authors.join(', ')}</p>}
       {/* 開いた中身は本文の上に重ねる。ビューアは画面の高さに収めているので、押し下げるとペインが縮む */}
       <details className="relative text-xs sm:text-sm">
-        <summary className="cursor-pointer rounded border border-[var(--ds-border)] bg-[var(--ds-surface)] px-2 py-0.5 text-xs text-[var(--ds-fg-muted)] hover:border-[var(--ds-primary)] hover:text-[var(--ds-fg)] transition-colors">
+        <summary className={`cursor-pointer ${buttonClass}`}>
           {t('headerDetails')}
         </summary>
         <dl className="absolute left-0 top-full z-30 mt-1.5 grid max-h-[60dvh] w-[min(40rem,calc(100vw-2rem))] grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 overflow-auto rounded-lg border border-[var(--ds-border)] bg-[var(--ds-surface)] p-4 shadow-xl">
@@ -62,6 +82,19 @@ export default function HeaderPanel({
           ))}
         </dl>
       </details>
+      <a href={sourceUrl} target="_blank" rel="noopener noreferrer" className={buttonClass} title={t('openXmlHint')}>
+        {t('openXmlLink')}
+      </a>
+      {sourceText != null && (
+        <button
+          type="button"
+          className={buttonClass}
+          title={t('saveXmlHint', { name: sourceFileName(sourceUrl) })}
+          onClick={() => saveText(sourceText, sourceFileName(sourceUrl))}
+        >
+          {t('saveXml')}
+        </button>
+      )}
     </div>
   );
 }
