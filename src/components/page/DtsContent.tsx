@@ -5,7 +5,8 @@ import { useSearchParams } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
 import { Link, useRouter } from '@/i18n/routing';
 import CommonLayout from '@/components/layout/Common';
-import PageContainer from '@/components/layout/PageContainer';
+import PageHero from '@/components/layout/PageHero';
+import Panel from '@/components/layout/Panel';
 import { fetchJson } from '@/lib/dts/fetch';
 import { parseEntry, type DtsEntry } from '@/lib/dts/entry';
 import { parseCollection, parseNavigationResource, type DtsCollection, type DtsNode } from '@/lib/dts/collection';
@@ -67,7 +68,7 @@ function ErrorMessage({ kind, code }: { kind: Failure; code?: number }) {
     kind === 'notDts' ? t('errorNotDts') : code ? t('errorStatus', { status: code }) : t('errorFetch');
   const lead = kind === 'collection' ? t('errorCollection') : t('errorEntry');
   return (
-    <p role="alert" className="rounded border border-[var(--ds-border)] px-3 py-2 text-sm">
+    <p role="alert" className="rounded-md border border-[var(--aw-panel-border)] bg-[var(--aw-panel)] px-4 py-3 text-sm">
       {lead} {text}
     </p>
   );
@@ -80,13 +81,13 @@ function BaseSummary({ base }: { base: string }) {
   const [editing, setEditing] = useState(false);
   if (editing) return <BaseForm base={base} />;
   return (
-    <p data-testid="dts-base-summary" className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-[var(--ds-fg-muted)]">
+    <p data-testid="dts-base-summary" className="flex flex-wrap items-center gap-x-2 gap-y-1 rounded-md border border-[var(--aw-panel-border)] bg-[var(--aw-panel)] px-4 py-2.5 text-sm text-[var(--ds-fg-muted)]">
       <span>{t('baseCurrent')}:</span>
       <span className="min-w-0 font-mono break-all text-[var(--ds-fg)]">{base}</span>
       <button
         type="button"
         onClick={() => setEditing(true)}
-        className="text-[var(--ds-primary)] hover:underline"
+        className="text-[var(--aw-link)] hover:underline"
       >
         {t('baseChange')}
       </button>
@@ -101,7 +102,7 @@ function BaseForm({ base }: { base: string }) {
   const [value, setValue] = useState(base);
   return (
     <form
-      className="flex gap-2"
+      className="mx-auto flex w-full max-w-2xl gap-2"
       onSubmit={(e) => {
         e.preventDefault();
         const v = value.trim();
@@ -114,9 +115,9 @@ function BaseForm({ base }: { base: string }) {
         placeholder={DEFAULT_BASE}
         value={value}
         onChange={(e) => setValue(e.target.value)}
-        className="min-w-0 flex-1 rounded border border-[var(--ds-border)] bg-transparent px-2 py-1 font-mono text-sm"
+        className="min-w-0 flex-1 rounded-md border border-[var(--aw-panel-border)] bg-[var(--aw-panel)] px-3 py-2 font-mono text-sm focus:border-[var(--aw-link)] focus:outline-none focus:ring-2 focus:ring-[var(--ds-ring)]"
       />
-      <button type="submit" className="rounded border border-[var(--ds-border)] px-3 py-1 text-sm hover:bg-[var(--ds-surface)]">
+      <button type="submit" className="shrink-0 rounded-md bg-[var(--ds-blue-800)] px-5 py-2 text-sm font-medium text-white hover:bg-[var(--ds-blue-900)] dark:bg-[var(--ds-blue-700)] dark:hover:bg-[var(--ds-blue-600)]">
         {t('open')}
       </button>
     </form>
@@ -127,13 +128,13 @@ function Breadcrumbs({ base, collection, entryUrl }: { base: string; collection:
   const t = useTranslations('Dts');
   return (
     <nav aria-label={t('breadcrumbs')} className="flex flex-wrap items-center gap-1 text-sm text-[var(--ds-fg-muted)]">
-      <Link href={dtsHref(base, null)} className="text-[var(--ds-primary)] hover:underline">
+      <Link href={dtsHref(base, null)} className="text-[var(--aw-link)] hover:underline">
         {t('root')}
       </Link>
       {collection.parents.map((p) => (
         <span key={p.id} className="flex items-center gap-1">
           <span aria-hidden>/</span>
-          <Link href={dtsHref(base, nodeTarget(p, entryUrl))} className="text-[var(--ds-primary)] hover:underline">
+          <Link href={dtsHref(base, nodeTarget(p, entryUrl))} className="text-[var(--aw-link)] hover:underline">
             {p.title}
           </Link>
         </span>
@@ -159,23 +160,24 @@ function MemberList({
 }) {
   const t = useTranslations('Dts');
   return (
-    <ul className="divide-y divide-[var(--ds-border)] rounded border border-[var(--ds-border)]">
+    <ul className="divide-y divide-[var(--aw-panel-border)]">
       {members.map((m) => (
         <li key={m.id}>
           <Link
             href={dtsHref(base, nodeTarget(m, entryUrl))}
-            className="block px-3 py-2 hover:bg-[var(--ds-surface)]"
+            className="flex items-start justify-between gap-4 px-4 py-3 hover:bg-[var(--aw-page)]"
           >
-            <span className="mr-2 rounded border border-[var(--ds-border)] px-1 text-xs text-[var(--ds-fg-muted)]">
-              {m.type === 'Resource' ? t('typeResource') : t('typeCollection')}
+            <span className="min-w-0">
+              <span className="font-medium text-[var(--aw-link)]">{m.title}</span>
+              {m.description && m.description !== m.title && (
+                <span className="mt-0.5 block text-sm text-[var(--ds-fg-muted)] line-clamp-2">{m.description}</span>
+              )}
             </span>
-            <span className="font-medium text-[var(--ds-primary)]">{m.title}</span>
-            {m.totalChildren > 0 && (
-              <span className="ml-2 text-xs text-[var(--ds-fg-muted)]">{t('children', { count: m.totalChildren })}</span>
-            )}
-            {m.description && m.description !== m.title && (
-              <span className="block text-sm text-[var(--ds-fg-muted)]">{m.description}</span>
-            )}
+            {/* Type and size as plain text on the right, not badges (guideline, section 2) */}
+            <span className="shrink-0 text-right text-xs leading-5 text-[var(--ds-fg-muted)]">
+              {m.type === 'Resource' ? t('typeResource') : t('typeCollection')}
+              {m.totalChildren > 0 && <span className="block">{t('children', { count: m.totalChildren })}</span>}
+            </span>
           </Link>
         </li>
       ))}
@@ -183,7 +185,7 @@ function MemberList({
   );
 }
 
-const linkCls = 'rounded border border-[var(--ds-border)] px-2 py-0.5 text-xs text-[var(--ds-primary)] hover:bg-[var(--ds-surface)]';
+const linkCls = 'rounded border border-[var(--aw-panel-border)] px-2 py-0.5 text-xs text-[var(--aw-link)] hover:bg-[var(--aw-page)]';
 
 /** DTS の応答そのもの（JSON・XML）を新しいタブで開く */
 function RawLink({ href, label }: { href: string; label: string }) {
@@ -353,8 +355,8 @@ function TreeChooser({
             aria-current={active ? 'true' : undefined}
             className={`rounded border px-2 py-0.5 ${
               active
-                ? 'border-[var(--ds-primary)] bg-[var(--ds-primary)]/10'
-                : 'border-[var(--ds-border)] hover:bg-[var(--ds-surface)]'
+                ? 'border-[var(--aw-link)] bg-[var(--aw-link)]/10'
+                : 'border-[var(--aw-panel-border)] hover:bg-[var(--aw-page)]'
             }`}
           >
             {c.description ?? c.identifier ?? c.chain}
@@ -405,7 +407,8 @@ function ResourceView({
   }, [navUrl, entryUrl]);
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-5">
+      <Panel className="space-y-3 px-4 py-3">
       {docTemplate && (
         <p className="flex flex-wrap items-center gap-2 text-sm">
           <span>{t('wholeText')}</span>
@@ -417,16 +420,17 @@ function ResourceView({
         </p>
       )}
       <TreeChooser base={base} target={target} resource={resource} tree={tree} />
-      <section className="space-y-2">
-        <h2 className="flex flex-wrap items-center gap-2 text-lg font-semibold">
+      </Panel>
+      <Panel as="section">
+        <h2 className="flex flex-wrap items-center gap-2 border-b border-[var(--aw-panel-border)] px-4 py-2.5 text-base font-semibold">
           {t('units')}
           {navUrl && <RawLink href={navUrl} label={t('json')} />}
         </h2>
-        {error && <p role="alert" className="text-sm">{t('errorNavigation')}</p>}
-        {!error && units === null && <p className="text-sm text-[var(--ds-fg-muted)]">{t('loading')}</p>}
-        {units && units.length === 0 && <p className="text-sm text-[var(--ds-fg-muted)]">{t('noUnits')}</p>}
+        {error && <p role="alert" className="px-4 py-3 text-sm">{t('errorNavigation')}</p>}
+        {!error && units === null && <p className="px-4 py-3 text-sm text-[var(--ds-fg-muted)]">{t('loading')}</p>}
+        {units && units.length === 0 && <p className="px-4 py-3 text-sm text-[var(--ds-fg-muted)]">{t('noUnits')}</p>}
         {units && units.length > 0 && (
-          <ul key={tree ?? ''} className="divide-y divide-[var(--ds-border)] rounded border border-[var(--ds-border)] px-3">
+          <ul key={tree ?? ''} className="divide-y divide-[var(--aw-panel-border)] px-4">
             {units.map((u) => (
               <UnitItem
                 key={u.identifier}
@@ -442,7 +446,7 @@ function ResourceView({
             ))}
           </ul>
         )}
-      </section>
+      </Panel>
     </div>
   );
 }
@@ -462,8 +466,8 @@ function AboutDts() {
     { label: t('linkOldRepo'), href: 'https://github.com/nakamura196/dts-viewer' },
   ];
   return (
-    <section data-testid="dts-about" className="space-y-3 border-t border-[var(--ds-border)] pt-6 text-sm leading-relaxed">
-      <h2 className="text-lg font-semibold">{t('aboutTitle')}</h2>
+    <Panel as="section" data-testid="dts-about" className="space-y-3 px-5 py-4 text-sm leading-relaxed">
+      <h2 className="text-base font-semibold">{t('aboutTitle')}</h2>
       <p>{t('aboutDts')}</p>
       <p>{t('aboutScreen')}</p>
       <p className="text-[var(--ds-fg-muted)]">{t('aboutMoved')}</p>
@@ -471,13 +475,13 @@ function AboutDts() {
       <ul className="list-disc space-y-1 pl-5">
         {links.map((l) => (
           <li key={l.href}>
-            <a href={l.href} target="_blank" rel="noopener noreferrer" className="text-[var(--ds-primary)] underline">
+            <a href={l.href} target="_blank" rel="noopener noreferrer" className="text-[var(--aw-link)] underline">
               {l.label}
             </a>
           </li>
         ))}
       </ul>
-    </section>
+    </Panel>
   );
 }
 
@@ -536,22 +540,22 @@ function DtsBody({ base, target, tree, intro }: { base: string; target: string |
     setMore({ members: [...more.members, ...page.members], next: np ? resolveUrl(np, res.url) : undefined });
   }
 
+  const members = state.status === 'ready' ? [...state.collection.members, ...(more?.members ?? [])] : [];
   return (
-    <CommonLayout>
-      <PageContainer className="space-y-6">
-        <header className="space-y-3">
-          <h1 className="text-3xl font-bold text-[var(--ds-fg)] [font-family:var(--ds-font-serif)]">{t('title')}</h1>
-          <p className="text-sm sm:text-base text-[var(--ds-fg-muted)]">{t('lead')}</p>
-          {intro || state.status === 'error' ? <BaseForm key={base} base={base} /> : <BaseSummary key={base} base={base} />}
-        </header>
+    <CommonLayout portal>
+      <PageHero title={t('title')} sub={t('lead')} />
+      <div className="container mx-auto space-y-5 px-4 py-8">
+        {intro || state.status === 'error' ? (
+          <BaseForm key={base} base={base} />
+        ) : (
+          <BaseSummary key={base} base={base} />
+        )}
 
         {/* 読み込みに失敗したときは、別の入口を選べるよう見本を出す */}
         {(intro || state.status === 'error') && (
-          <section data-testid="dts-examples" className="space-y-2.5">
-            <h2 className="text-sm font-semibold uppercase tracking-wide text-[var(--ds-fg-muted)]">
-              {t('examples')}
-            </h2>
-            <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+          <Panel as="section" data-testid="dts-examples">
+            <h2 className="border-b border-[var(--aw-panel-border)] px-4 py-2.5 text-base font-semibold">{t('examples')}</h2>
+            <ul className="divide-y divide-[var(--aw-panel-border)]">
               {DTS_EXAMPLES.map((item) => {
                 const isActive = base.replace(/\/+$/, '') === item.url.replace(/\/+$/, '');
                 return (
@@ -560,40 +564,31 @@ function DtsBody({ base, target, tree, intro }: { base: string; target: string |
                       href={dtsHref(item.url, null)}
                       data-testid="dts-example-link"
                       aria-current={isActive ? 'true' : undefined}
-                      className={`block h-full rounded-lg border p-3 transition-colors ${
-                        isActive
-                          ? 'border-[var(--ds-primary)] bg-[var(--ds-primary)]/10'
-                          : 'border-[var(--ds-border)] bg-[var(--ds-surface)] hover:border-[var(--ds-primary)]'
+                      className={`flex flex-col gap-1 px-4 py-3 sm:flex-row sm:items-start sm:justify-between sm:gap-6 ${
+                        isActive ? 'bg-[var(--aw-link)]/10' : 'hover:bg-[var(--aw-page)]'
                       }`}
                     >
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="text-sm font-semibold text-[var(--ds-primary)]">
-                          {t(item.key)}
-                        </span>
-                        <span aria-hidden="true" className="text-xs text-[var(--ds-fg-muted)]">
-                          {isActive ? '✓' : '→'}
-                        </span>
-                      </div>
-                      <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-[var(--ds-fg-muted)]">
-                        {t(item.descKey)}
-                      </p>
-                      <p className="mt-1 truncate font-mono text-[11px] text-[var(--ds-fg-muted)]/80">
+                      <span className="min-w-0">
+                        <span className="font-medium text-[var(--aw-link)]">{t(item.key)}</span>
+                        <span className="mt-0.5 block text-sm text-[var(--ds-fg-muted)]">{t(item.descKey)}</span>
+                      </span>
+                      <span className="min-w-0 truncate font-mono text-xs text-[var(--ds-fg-muted)] sm:max-w-[45%] sm:pt-1 sm:text-right">
                         {item.url}
-                      </p>
+                      </span>
                     </Link>
                   </li>
                 );
               })}
             </ul>
-          </section>
+          </Panel>
         )}
         {state.status === 'loading' && <p className="text-sm text-[var(--ds-fg-muted)]">{t('loading')}</p>}
         {state.status === 'error' && <ErrorMessage kind={state.kind} code={state.code} />}
         {state.status === 'ready' && (
           <>
             <Breadcrumbs base={base} collection={state.collection} entryUrl={state.entryUrl} />
-            <section className="space-y-2">
-              <h2 className="flex flex-wrap items-center gap-2 text-xl font-semibold">
+            <Panel as="section" className="space-y-2 px-5 py-4">
+              <h2 className="flex flex-wrap items-center gap-2 text-xl font-semibold [font-family:var(--ds-font-serif)]">
                 {state.collection.title}
                 <RawLink href={state.collectionUrl} label={t('json')} />
               </h2>
@@ -601,7 +596,7 @@ function DtsBody({ base, target, tree, intro }: { base: string; target: string |
                 <p className="text-sm text-[var(--ds-fg-muted)]">{state.collection.description}</p>
               )}
               <DtsMetadata fields={state.collection.dublinCore} />
-            </section>
+            </Panel>
             {state.collection.type === 'Resource' ? (
               <ResourceView
                 base={base}
@@ -612,38 +607,37 @@ function DtsBody({ base, target, tree, intro }: { base: string; target: string |
                 tree={tree}
               />
             ) : (
-              <section className="space-y-2">
-                <h2 className="text-lg font-semibold">
-                  {t('members')}{' '}
+              <Panel as="section">
+                {/* Count bar: what the list holds and how many, before the rows */}
+                <h2 className="flex items-baseline justify-between gap-2 border-b border-[var(--aw-panel-border)] px-4 py-2.5 text-base font-semibold">
+                  {t('members')}
                   <span className="text-sm font-normal text-[var(--ds-fg-muted)]">
                     {t('children', { count: state.collection.totalChildren || state.collection.members.length })}
                   </span>
                 </h2>
-                {state.collection.members.length === 0 && more === null ? (
-                  <p className="text-sm text-[var(--ds-fg-muted)]">{t('noMembers')}</p>
+                {members.length === 0 && more === null ? (
+                  <p className="px-4 py-3 text-sm text-[var(--ds-fg-muted)]">{t('noMembers')}</p>
                 ) : (
-                  <MemberList
-                    base={base}
-                    members={[...state.collection.members, ...(more?.members ?? [])]}
-                    entryUrl={state.entryUrl}
-                  />
+                  <MemberList base={base} members={members} entryUrl={state.entryUrl} />
                 )}
                 {more?.next && (
-                  <button
-                    type="button"
-                    onClick={loadMore}
-                    disabled={moreBusy}
-                    className="rounded border border-[var(--ds-border)] px-3 py-1 text-sm hover:bg-[var(--ds-surface)]"
-                  >
-                    {moreBusy ? t('loading') : t('loadMore')}
-                  </button>
+                  <div className="border-t border-[var(--aw-panel-border)] px-4 py-3 text-center">
+                    <button
+                      type="button"
+                      onClick={loadMore}
+                      disabled={moreBusy}
+                      className="rounded-md border border-[var(--aw-panel-border)] px-4 py-1.5 text-sm hover:bg-[var(--aw-page)]"
+                    >
+                      {moreBusy ? t('loading') : t('loadMore')}
+                    </button>
+                  </div>
                 )}
-              </section>
+              </Panel>
             )}
           </>
         )}
         {intro && <AboutDts />}
-      </PageContainer>
+      </div>
     </CommonLayout>
   );
 }

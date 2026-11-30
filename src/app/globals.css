@@ -181,3 +181,39 @@ body {
     grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(21rem, 0.95fr);
   }
 }
+
+/* Portal look (ldas-design-system docs/design-guidelines.md, "search / database portal" type).
+   Awase only: Kasane keeps the white "viewer / tool" header. Values follow the guideline table. */
+:root {
+  --aw-page: #f4f6f8;        /* grey ground the panels sit on */
+  --aw-panel: #ffffff;       /* white panel */
+  --aw-panel-border: #dce3ea;
+  --aw-header: var(--ds-blue-800);
+  --aw-band: var(--ds-blue-900);
+  --aw-band-sub: var(--ds-blue-200);
+  --aw-link: var(--ds-blue-700); /* link text on white */
+}
+.dark {
+  --aw-page: var(--ds-bg);
+  --aw-panel: var(--ds-surface);
+  --aw-panel-border: var(--ds-border);
+  --aw-header: var(--ds-blue-900);
+  --aw-band: var(--ds-blue-950);
+  --aw-band-sub: var(--ds-blue-300);
+  --aw-link: var(--ds-primary);
+}
+
+/* On the dark blue header, the shared buttons (theme, language) read their colours from these tokens */
+.aw-on-blue {
+  --ds-fg: #ffffff;
+  --ds-fg-muted: #ffffff;
+  --ds-bg: transparent;
+  --ds-border: rgb(255 255 255 / 0.45);
+  --ds-surface-2: rgb(255 255 255 / 0.12);
+  --ds-primary: #ffffff;
+  --ds-ring: var(--ds-yellow);
+  color: #ffffff;
+}
+.aw-on-blue select option {
+  color: #1a1a1a;
+}

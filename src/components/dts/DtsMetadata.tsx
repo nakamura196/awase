@@ -16,7 +16,7 @@ export default function DtsMetadata({ fields }: { fields: DcField[] }) {
               <span key={i}>
                 {i > 0 && ' / '}
                 {/^https?:\/\//.test(v.value) ? (
-                  <a href={v.value} className="text-[var(--ds-primary)] hover:underline" target="_blank" rel="noreferrer">
+                  <a href={v.value} className="text-[var(--aw-link)] hover:underline" target="_blank" rel="noreferrer">
                     {v.value}
                   </a>
                 ) : (
