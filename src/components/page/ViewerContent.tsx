@@ -3,8 +3,8 @@
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
+import { useRouter } from '@/i18n/routing';
 import CommonLayout from '@/components/layout/Common';
-import PageContainer from '@/components/layout/PageContainer';
 import TextPane from '@/components/viewer/TextPane';
 import XslViewPane from '@/components/viewer/XslViewPane';
 import HeaderPanel from '@/components/viewer/HeaderPanel';
@@ -21,7 +21,6 @@ import LineView from '@/components/xsl/LineView';
 import ReadingSupportView from '@/components/xsl/ReadingSupportView';
 import VideoSupportView from '@/components/xsl/VideoSupportView';
 import { useScrollSync } from '@/components/viewer/useScrollSync';
-import { withBasePath } from '@/lib/basePath';
 import { loadSource, TeiLoadError, type LoadError, type ParallelConfig } from '@/lib/tei/load';
 import { summarizeHeader } from '@/lib/tei/header';
 import { facsTargets, pageBreaks, pageTarget, readFacsimile } from '@/lib/tei/facs';
@@ -38,30 +37,6 @@ import { parseXslChoice } from '@/lib/xsl/params';
 // いま使っているのは u / tei / config / url（どれも繰り返し可）/ dir / textDirection / id / embed / panes（image と apparatus を出すか）と、
 // 表示の切り替えの lb / pb / sync。ほかはペインを足すときに使う
 export const VIEWER_PARAMS = ['u', 'tei', 'config', 'url', 'manifest', 'curation', 'panes', 'dir', 'textDirection', 'wit', 'xsl', 'id', 'embed'] as const;
-
-const KOUI = 'https://w3id.org/kouigenjimonogatari/tei/01.xml';
-const YOSANO = 'https://tei-eaj.github.io/parallel_text_viewer/data/yosano.xml';
-// 絵入源氏 桐壺と与謝野訳を束ねた PTV の config.json。絵入源氏の anchor@corresp が与謝野訳の文を指す
-const EIRI_CONFIG = 'https://tei-eaj.github.io/parallel_text_viewer/data/pt/config.json';
-const ANNAN = withBasePath('/samples/annan-kokusho.xml');
-const TAKARA = 'https://raw.githubusercontent.com/TEI-EAJ/aozora_tei/master/data/complete/tei_lib_lv3/1126_tei.xml';
-const MEROS = 'https://raw.githubusercontent.com/TEI-EAJ/aozora_tei/master/data/complete/tei_lib_lv4/1567_tei.xml';
-const GUIDE = 'https://tei-tools.toyobunko-lab.jp/xml/tei-guide/tei.xml';
-const VIDEO_NEWS = 'https://video-support.vercel.app/data/sdcommons_npl-02FT0102974177/sdcommons_npl-02FT0102974177.xml';
-const SAMPLES: readonly { key: string; urls: readonly string[]; dir: 'v' | 'h'; xsl?: string }[] = [
-  { key: 'sampleKoui', urls: [KOUI], dir: 'v' },
-  { key: 'sampleYosano', urls: [YOSANO], dir: 'h' },
-  { key: 'sampleParallel', urls: [KOUI, YOSANO], dir: 'h' },
-  { key: 'sampleLinked', urls: [EIRI_CONFIG], dir: 'v' },
-  { key: 'sampleAnnan', urls: [ANNAN], dir: 'v' },
-  { key: 'sampleTakara', urls: [TAKARA], dir: 'v' },
-  { key: 'sampleTakaraLine', urls: [TAKARA], dir: 'v', xsl: 'line' },
-  { key: 'sampleMeros', urls: [MEROS], dir: 'v' },
-  { key: 'sampleMerosLine', urls: [MEROS], dir: 'v', xsl: 'line' },
-  { key: 'sampleReadingSupport', urls: [VIDEO_NEWS], dir: 'h', xsl: 'reading-support' },
-  { key: 'sampleVideoSupport', urls: [VIDEO_NEWS], dir: 'h', xsl: 'video' },
-  { key: 'sampleGuide', urls: [GUIDE], dir: 'h', xsl: 'analysis' },
-];
 
 // URL の引数を書き換える。履歴を増やさない（表示の切り替え）か、増やす（別の TEI を開く）かを選ぶ
 function updateParams(changes: Record<string, string | null>, push = false) {
@@ -127,64 +102,6 @@ function ErrorMessage({ error }: { error: LoadError }) {
       <p className="text-red-800 dark:text-red-200">{text}</p>
       {error.kind === 'parse' && <pre className="whitespace-pre-wrap text-xs text-[var(--ds-fg-muted)]">{error.message}</pre>}
     </div>
-  );
-}
-
-// 引数なしで開いたときの入口: TEI の URL を入れる欄と見本
-function Entry() {
-  const t = useTranslations('Viewer');
-  const [url, setUrl] = useState('');
-  return (
-    <PageContainer width="text" className="space-y-8 py-6">
-      <header className="space-y-2">
-        <h1 className="text-3xl font-bold text-[var(--ds-fg)] [font-family:var(--ds-font-serif)]">{t('title')}</h1>
-        <p className="text-sm sm:text-base leading-relaxed text-[var(--ds-fg-muted)]">{t('lead')}</p>
-      </header>
-      <form
-        className="flex flex-col sm:flex-row gap-2.5 rounded-xl border border-[var(--ds-border)] bg-[var(--ds-surface)] p-4 sm:p-5 shadow-xs"
-        onSubmit={(e) => {
-          e.preventDefault();
-          if (url.trim()) updateParams({ u: url.trim() }, true);
-        }}
-      >
-        <label className="sr-only" htmlFor="tei-url">
-          {t('urlLabel')}
-        </label>
-        <input
-          id="tei-url"
-          type="url"
-          required
-          value={url}
-          onChange={(e) => setUrl(e.target.value)}
-          placeholder="https://…/tei.xml"
-          className="flex-1 min-w-0 rounded-lg border border-[var(--ds-border)] bg-[var(--ds-bg)] px-3.5 py-2 text-sm text-[var(--ds-fg)] focus:border-[var(--ds-primary)] focus:outline-none"
-        />
-        <button type="submit" className="rounded-lg bg-[var(--ds-primary)] px-5 py-2 text-sm font-medium text-white hover:opacity-90 transition-opacity">
-          {t('open')}
-        </button>
-      </form>
-      <section className="space-y-3">
-        <h2 className="text-base font-semibold text-[var(--ds-fg)]">{t('samples')}</h2>
-        <ul className="space-y-2">
-          {SAMPLES.map((s) => (
-            <li key={s.key}>
-              <a
-                href={`?${s.urls.map((u) => `u=${encodeURIComponent(u)}`).join('&')}&dir=${s.dir}${s.xsl ? `&xsl=${encodeURIComponent(s.xsl)}` : ''}`}
-                onClick={(e) => {
-                  e.preventDefault();
-                  updateParams({ dir: s.dir, xsl: s.xsl ?? null });
-                  setSources([...s.urls]);
-                }}
-                className="flex items-center justify-between gap-3 rounded-lg border border-[var(--ds-border)] bg-[var(--ds-surface)] px-4 py-3 text-sm font-medium text-[var(--ds-primary)] hover:border-[var(--ds-primary)] transition-colors"
-              >
-                <span>{t(s.key)}</span>
-                <span aria-hidden="true" className="text-[var(--ds-fg-muted)]">→</span>
-              </a>
-            </li>
-          ))}
-        </ul>
-      </section>
-    </PageContainer>
   );
 }
 
@@ -899,11 +816,20 @@ function Reader({ sources }: { sources: string[] }) {
   );
 }
 
+function ToTop() {
+  const router = useRouter();
+  useEffect(() => {
+    router.replace('/');
+  }, [router]);
+  return null;
+}
+
 function Viewer() {
   const search = useSearchParams();
   const sources = getSources(search);
   const embed = search.get('embed') === '1';
-  if (!sources.length) return embed ? <Entry /> : <CommonLayout><Entry /></CommonLayout>;
+  // Without a text there is nothing to show: the top page's URL field is the way in (it also takes DTS URLs).
+  if (!sources.length) return <ToTop />;
   // 本文を開いたら画面の高さに収める（ページ全体はスクロールさせない）
   return embed ? (
     <div className="h-[100dvh]">

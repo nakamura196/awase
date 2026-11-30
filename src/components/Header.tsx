@@ -6,7 +6,6 @@ import { Link } from '@/i18n/routing';
 import { ThemeToggle, LanguageSwitcher } from '@nakamura196/react-ui';
 
 const NAV = [
-  { href: '/viewer', key: 'viewer' },
   { href: '/compare', key: 'compare' },
   { href: '/dts', key: 'dts' },
   { href: '/usecases', key: 'usecases' },
