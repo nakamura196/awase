@@ -4,6 +4,19 @@ const TEI = 'https://raw.githubusercontent.com/TEI-EAJ/aozora_tei/master/data/co
 const url = `/ja/viewer?u=${encodeURIComponent(TEI)}&panes=text,vrm&dir=v&json=${encodeURIComponent('/data/vrm/mitsu-no-takara-act1.json')}`;
 
 test.describe('読み上げペイン（台本 JSON）', () => {
+  // Speech synthesis goes through the OS, which --mute-audio may not reach: speak at volume 0
+  test.beforeEach(async ({ page }) => {
+    await page.addInitScript(() => {
+      const Base = window.SpeechSynthesisUtterance;
+      if (!Base) return;
+      window.SpeechSynthesisUtterance = class extends Base {
+        constructor(text?: string) {
+          super(text);
+          this.volume = 0;
+        }
+      } as typeof SpeechSynthesisUtterance;
+    });
+  });
   test('json= の台詞が一覧になり、本文の発話と対応づく', async ({ page }) => {
     await page.goto(url);
     const pane = page.locator('[data-testid="vrm-pane"]');

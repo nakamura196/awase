@@ -18,10 +18,9 @@ const NAV = [
   { href: '/news', key: 'news' },
 ] as const;
 
-// compact: ビューアのように表示領域を広く取りたいページでは、帯を細くする
-// portal: dark blue band of the "search / database portal" type (ldas-design-system guideline).
-//   Being tried on /dts first; the other pages switch after the user's OK.
-const Header = ({ compact = false, portal = false }: { compact?: boolean; portal?: boolean }) => {
+// The "search / database portal" header of the ldas-design-system guideline: a dark blue bar on every page.
+// compact: pages that use the whole screen (viewer, compare) get the same bar, only lower, to leave room for the content.
+const Header = ({ compact = false }: { compact?: boolean }) => {
   const router = useRouter();
   const pathname = usePathname();
   const locale = useLocale();
@@ -45,68 +44,7 @@ const Header = ({ compact = false, portal = false }: { compact?: boolean; portal
   const currentSection = pathname.replace(/^\/[^/]+/, '');
   const isActive = (href: string) => currentSection === href || currentSection.startsWith(`${href}/`);
 
-  if (portal) return <PortalHeader isActive={isActive} locale={locale} changeLanguage={changeLanguage} />;
-
-  return (
-    <header className={`${compact ? 'h-11' : 'h-14'} shrink-0 bg-[var(--ds-surface)]/90 backdrop-blur border-b border-[var(--ds-border)] flex items-center px-3 sm:px-6 justify-between gap-2`}>
-      <div className="flex items-center gap-3 sm:gap-5 min-w-0">
-        <Link
-          href="/"
-          className="hover:opacity-80 transition-opacity shrink-0 flex items-center"
-        >
-          <h1
-            className={`${compact ? 'text-base sm:text-lg' : 'text-lg sm:text-xl'} font-semibold text-[var(--ds-primary)] leading-none tracking-tight`}
-            style={{ fontFamily: 'var(--ds-font-serif)' }}
-          >
-            {t('title')}
-          </h1>
-        </Link>
-        <nav aria-label={t('nav')} className="flex items-center gap-1 sm:gap-1.5 overflow-x-auto text-xs sm:text-sm">
-          {NAV.map((n) => {
-            const active = isActive(n.href);
-            return (
-              <Link
-                key={n.href}
-                href={n.href}
-                className={`whitespace-nowrap rounded-md px-2 py-1 transition-colors ${
-                  active
-                    ? 'bg-[var(--ds-primary)]/10 font-medium text-[var(--ds-primary)]'
-                    : 'text-[var(--ds-fg-muted)] hover:bg-[var(--ds-bg)] hover:text-[var(--ds-fg)]'
-                }`}
-              >
-                {t(n.key)}
-              </Link>
-            );
-          })}
-        </nav>
-      </div>
-      <div className="flex items-center space-x-2 sm:space-x-3 ml-2 shrink-0">
-        <a
-          href="https://github.com/nakamura196/awase"
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label={t('source')}
-          title={t('source')}
-          className="p-1.5 rounded-md text-[var(--ds-fg-muted)] hover:text-[var(--ds-fg)] transition-colors"
-        >
-          <svg viewBox="0 0 16 16" className="w-5 h-5" fill="currentColor" aria-hidden="true">
-            <path d={GITHUB_PATH} />
-          </svg>
-        </a>
-        <ThemeToggle />
-
-        <LanguageSwitcher
-          current={locale}
-          onChange={changeLanguage}
-          locales={[
-            { code: 'ja', label: '日本語' },
-            { code: 'en', label: 'English' },
-          ]}
-        />
-
-      </div>
-    </header>
-  );
+  return <PortalHeader compact={compact} isActive={isActive} locale={locale} changeLanguage={changeLanguage} />;
 };
 
 function SourceLink({ label }: { label: string }) {
@@ -117,7 +55,7 @@ function SourceLink({ label }: { label: string }) {
       rel="noopener noreferrer"
       aria-label={label}
       title={label}
-      className="hidden h-9 w-9 items-center justify-center rounded-md hover:bg-white/10 sm:inline-flex"
+      className="hidden h-9 w-9 items-center justify-center rounded-md hover:bg-white/10 sm:inline-flex!"
     >
       <svg viewBox="0 0 16 16" className="w-5 h-5" fill="currentColor" aria-hidden="true">
         <path d={GITHUB_PATH} />
@@ -128,11 +66,15 @@ function SourceLink({ label }: { label: string }) {
 
 // 64px dark blue bar, white text, the current page underlined in yellow.
 // With 6 items, the guideline asks for a "Menu" button that folds them on narrow screens (below md).
+// The `!` on the breakpoint classes: the viewer also loads @nakamura196/iiif-viewer's stylesheet, which carries
+// its own .hidden / .inline-flex after ours and would otherwise undo md:flex and md:hidden on that page.
 function PortalHeader({
+  compact,
   isActive,
   locale,
   changeLanguage,
 }: {
+  compact: boolean;
   isActive: (href: string) => boolean;
   locale: string;
   changeLanguage: (l: string) => void;
@@ -160,12 +102,13 @@ function PortalHeader({
 
   return (
     <header className="aw-on-blue shrink-0 bg-[var(--aw-header)]">
-      <div className="container mx-auto flex h-16 items-center justify-between gap-3 px-4">
+      {/* Full-screen pages span the whole width, so the bar does too */}
+      <div className={`flex ${compact ? 'h-12 px-3 sm:px-4' : 'container mx-auto h-16 px-4'} items-center justify-between gap-3`}>
         <div className="flex min-w-0 items-center gap-6">
           <Link href="/" className="shrink-0 text-lg font-bold leading-none hover:opacity-90">
             {t('title')}
           </Link>
-          <nav aria-label={t('nav')} className="hidden items-center gap-5 text-[15px] md:flex">
+          <nav aria-label={t('nav')} className="hidden items-center gap-5 text-[15px] md:flex!">
             {navLinks(false)}
           </nav>
         </div>
@@ -185,7 +128,7 @@ function PortalHeader({
             aria-expanded={open}
             aria-controls="aw-portal-menu"
             onClick={() => setOpen((v) => !v)}
-            className="ml-1 inline-flex h-9 items-center gap-1 rounded-md border border-white/45 px-2 text-sm hover:bg-white/10 md:hidden"
+            className="ml-1 inline-flex h-9 items-center gap-1 rounded-md border border-white/45 px-2 text-sm hover:bg-white/10 md:hidden!"
           >
             <span aria-hidden="true">☰</span>
             {t('menu')}
@@ -193,8 +136,8 @@ function PortalHeader({
         </div>
       </div>
       {open && (
-        <nav id="aw-portal-menu" aria-label={t('nav')} className="border-t border-white/20 pb-2 text-[15px] md:hidden">
-          <div className="container mx-auto px-4">{navLinks(true)}</div>
+        <nav id="aw-portal-menu" aria-label={t('nav')} className="border-t border-white/20 pb-2 text-[15px] md:hidden!">
+          <div className={compact ? 'px-3 sm:px-4' : 'container mx-auto px-4'}>{navLinks(true)}</div>
         </nav>
       )}
     </header>

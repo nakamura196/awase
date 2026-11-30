@@ -542,7 +542,7 @@ function DtsBody({ base, target, tree, intro }: { base: string; target: string |
 
   const members = state.status === 'ready' ? [...state.collection.members, ...(more?.members ?? [])] : [];
   return (
-    <CommonLayout portal>
+    <CommonLayout>
       <PageHero title={t('title')} sub={t('lead')} />
       <div className="container mx-auto space-y-5 px-4 py-8">
         {intro || state.status === 'error' ? (

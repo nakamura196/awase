@@ -11,7 +11,8 @@ export default defineConfig({
   expect: { timeout: 30_000 },
   retries: 1,
   reporter: 'list',
-  use: { baseURL, trace: 'retain-on-failure' },
+  // --mute-audio: the read-aloud tests play speech; keep it off the machine's speakers
+  use: { baseURL, trace: 'retain-on-failure', launchOptions: { args: ['--mute-audio'] } },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
   webServer: [
     ...(process.env.E2E_BASE_URL

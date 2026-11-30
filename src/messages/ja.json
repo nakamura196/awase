@@ -103,6 +103,7 @@
     "filter": "札で絞り込む",
     "all": "すべて",
     "sort": "並べ方",
+    "shown": "{count} 件",
     "sortDefault": "おすすめ順",
     "sortNewest": "新しい順",
     "added": "追加"

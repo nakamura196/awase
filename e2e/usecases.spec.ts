@@ -103,7 +103,7 @@ test('詳細ページ /ja/usecases/koui-genji-apparatus/ に各要素が出る',
   // 題名と機能札
   await expect(page.getByRole('heading', { level: 1, name: u.title.ja })).toBeVisible();
   for (const tag of ['本文', '画像・IIIF', '校異・異文']) {
-    await expect(page.locator('header li', { hasText: tag })).toBeVisible();
+    await expect(page.getByTestId('usecase-features')).toContainText(tag);
   }
 
   // メディア枠（サムネイル画像）
