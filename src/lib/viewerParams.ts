@@ -27,12 +27,23 @@ export function getSources(params: Pick<URLSearchParams, 'forEach'>): string[] {
   return out;
 }
 
-/** 縦書きか。dir=v または旧 tei_viewer の textDirection=vertical を受ける */
-export function isVertical(params: Pick<URLSearchParams, 'get'>): boolean {
+/**
+ * URL で書字方向を指定しているか。dir=v / 旧 tei_viewer の textDirection=vertical は true、
+ * dir=h / textDirection=horizontal は false、何も書いていなければ null（TEI から決める。src/lib/tei/direction.ts）
+ */
+export function explicitVertical(params: Pick<URLSearchParams, 'get'>): boolean | null {
   const dir = params.get('dir')?.trim();
   if (dir === 'v') return true;
   if (dir === 'h') return false;
-  return params.get('textDirection')?.trim() === 'vertical';
+  const td = params.get('textDirection')?.trim();
+  if (td === 'vertical') return true;
+  if (td === 'horizontal') return false;
+  return null;
+}
+
+/** 縦書きか（URL だけで決める。指定が無ければ横書き） */
+export function isVertical(params: Pick<URLSearchParams, 'get'>): boolean {
+  return explicitVertical(params) ?? false;
 }
 
 /**

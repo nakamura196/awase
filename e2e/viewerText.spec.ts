@@ -52,6 +52,13 @@ test('縦書き・改行・頁を切り替え、URL に残す', async ({ page })
   await page.goto(open(''));
   const pane = page.getByTestId('text-pane');
   await expect(pane.locator('tei-seg#s1')).toBeVisible();
+  // dir= が無く、言語の宣言も無い日本語の本文は縦書きで開く
+  await expect(pane).toHaveClass(/is-vertical/);
+  await expect(page.getByRole('button', { name: '縦書き' })).toHaveAttribute('aria-pressed', 'true');
+
+  await page.getByRole('button', { name: '縦書き' }).click();
+  await expect(pane).not.toHaveClass(/is-vertical/);
+  await expect(page).toHaveURL(/dir=h/);
 
   await page.getByRole('button', { name: '縦書き' }).click();
   await expect(pane).toHaveClass(/is-vertical/);
@@ -64,6 +71,31 @@ test('縦書き・改行・頁を切り替え、URL に残す', async ({ page })
   await page.getByRole('button', { name: '頁' }).click();
   await expect(pane.locator('tei-pb')).toBeHidden();
   await expect(page).toHaveURL(/pb=0/);
+});
+
+test('dir= が無いときは、TEI の CSS か言語で縦横を決める', async ({ page }) => {
+  const serve = (url: string, body: string) =>
+    page.route(url, (route) => route.fulfill({ body, contentType: 'application/xml', headers: { 'access-control-allow-origin': '*' } }));
+  const en = 'https://example.org/tei/en.xml';
+  const css = 'https://example.org/tei/css.xml';
+  await serve(en, FIXTURE.replace('<TEI xmlns', '<TEI xml:lang="en" xmlns'));
+  await serve(css, FIXTURE.replace('<body>', '<body style="writing-mode: horizontal-tb">'));
+  const pane = page.getByTestId('text-pane');
+
+  // 英語と宣言した TEI は横書き
+  await page.goto(`/ja/viewer/?u=${encodeURIComponent(en)}`);
+  await expect(pane.locator('tei-seg#s1')).toBeVisible();
+  await expect(pane).not.toHaveClass(/is-vertical/);
+  // TEI の CSS（writing-mode）は言語より先に効く
+  await page.goto(`/ja/viewer/?u=${encodeURIComponent(css)}`);
+  await expect(pane.locator('tei-seg#s1')).toBeVisible();
+  await expect(pane).not.toHaveClass(/is-vertical/);
+  // URL の dir= は TEI より先に効く
+  await page.goto(`/ja/viewer/?u=${encodeURIComponent(en)}&dir=v`);
+  await expect(pane).toHaveClass(/is-vertical/);
+  await page.goto(open('&dir=h'));
+  await expect(pane.locator('tei-seg#s1')).toBeVisible();
+  await expect(pane).not.toHaveClass(/is-vertical/);
 });
 
 test('id で開くと、その要素に印を付ける。押すと URL の id が変わる', async ({ page }) => {
@@ -119,8 +151,10 @@ test('u を複数渡すと本文を横に並べ、閉じたり足したりでき
   expect(b!.x).toBeGreaterThan(a!.x + a!.width - 1);
   // 表示の切り替えと id は両方の列に効く
   await expect(page.getByTestId('text-pane').locator('tei-seg#s1.is-selected')).toHaveCount(2);
-  await page.getByRole('button', { name: '縦書き' }).click();
+  // どちらも日本語なので縦書きで開き、切り替えは両方の列に効く
   await expect(page.getByTestId('text-pane').and(page.locator('.is-vertical'))).toHaveCount(2);
+  await page.getByRole('button', { name: '縦書き' }).click();
+  await expect(page.getByTestId('text-pane').and(page.locator('.is-vertical'))).toHaveCount(0);
 
   // 閉じると URL から外れ、1 つのときの見出しに戻る
   await columns.nth(0).getByRole('button', { name: 'この本文を閉じる' }).click();

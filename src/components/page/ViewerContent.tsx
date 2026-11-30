@@ -25,7 +25,8 @@ import { useScrollSync } from '@/components/viewer/useScrollSync';
 import { loadSource, TeiLoadError, type LoadError, type ParallelConfig } from '@/lib/tei/load';
 import { summarizeHeader } from '@/lib/tei/header';
 import { elementFacsTargets, facsId, facsTargets, pageBreaks, pageTarget, readFacsimile, textFacsElements, xmlId } from '@/lib/tei/facs';
-import { getSources, isVertical, paneShown, togglePane } from '@/lib/viewerParams';
+import { explicitVertical, getSources, paneShown, togglePane } from '@/lib/viewerParams';
+import { detectVertical } from '@/lib/tei/direction';
 import { readApparatus } from '@/lib/tei/apparatus';
 import { entityId, hasEntitiesData, textEntities } from '@/lib/tei/entities';
 import { speechId, textSpeeches } from '@/lib/tei/speech';
@@ -196,7 +197,8 @@ function Column({
   src,
   index,
   count,
-  vertical,
+  dirParam,
+  onDetectVertical,
   showLb,
   showPb,
   focusId,
@@ -226,7 +228,10 @@ function Column({
   src: string;
   index: number;
   count: number;
-  vertical: boolean;
+  /** 書字方向の URL での指定（dir= / textDirection=）。null なら TEI から決める */
+  dirParam: boolean | null;
+  /** この列の TEI が、URL の指定が無いとき縦書きになるか（ツールバーの「縦書き」の押された状態） */
+  onDetectVertical: (index: number, vertical: boolean) => void;
   showLb: boolean;
   showPb: boolean;
   focusId: string | null;
@@ -287,6 +292,12 @@ function Column({
   }, [src, index]);
 
   const header = useMemo(() => (state.status === 'ready' ? summarizeHeader(state.tei) : null), [state]);
+  // URL に dir= が無ければ、TEI の CSS（writing-mode）か言語で縦横を決める（src/lib/tei/direction.ts）
+  const detectedVertical = useMemo(() => (state.status === 'ready' ? detectVertical(state.tei) : false), [state]);
+  const vertical = dirParam ?? detectedVertical;
+  useEffect(() => {
+    if (state.status === 'ready') onDetectVertical(index, detectedVertical);
+  }, [state.status, detectedVertical, index, onDetectVertical]);
 
   // 異文の箇所（app）。番号と、本文・一覧と結ぶ id は一覧（ApparatusPane）と同じ
   const apps = useMemo(() => (state.status === 'ready' ? readApparatus(state.tei, []) : []), [state]);
@@ -665,7 +676,10 @@ function Reader({ sources }: { sources: string[] }) {
   const t = useTranslations('Viewer');
   const locale = useLocale();
   const search = useSearchParams();
-  const vertical = isVertical(search);
+  // 書字方向。URL に書いてあればそれ、無ければ列ごとに TEI から決める
+  const dirParam = explicitVertical(search);
+  const [verticalColumns, onDetectVertical] = useColumnFlags();
+  const vertical = dirParam ?? (sources.length > 0 && sources.every((_, i) => verticalColumns.has(i)));
   // 改行と頁の目印は既定で見せる。消したときだけ URL に残す
   const showLb = search.get('lb') !== '0';
   const showPb = search.get('pb') !== '0';
@@ -817,7 +831,8 @@ function Reader({ sources }: { sources: string[] }) {
             src={src}
             index={i}
             count={sources.length}
-            vertical={vertical}
+            dirParam={dirParam}
+            onDetectVertical={onDetectVertical}
             showLb={showLb}
             showPb={showPb}
             focusId={focusId}
