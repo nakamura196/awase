@@ -16,7 +16,7 @@
    The screen (headings, buttons, notes) is all sans: the DS draws headings with --ds-font-serif,
    so it is pointed at the sans stack. Only the text of a TEI document keeps the serif (--aw-font-text). */
 :root {
-  --ds-font-sans: var(--font-noto-sans), 'Noto Sans JP', ui-sans-serif, system-ui, sans-serif;
+  --ds-font-sans: var(--font-latin-sans), var(--font-noto-sans), 'Noto Sans JP', ui-sans-serif, system-ui, sans-serif;
   --aw-font-text: var(--font-noto-serif), 'Noto Serif JP', ui-serif, Georgia, serif;
   --ds-font-serif: var(--ds-font-sans);
 }

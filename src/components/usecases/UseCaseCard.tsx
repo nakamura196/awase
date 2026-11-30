@@ -21,13 +21,14 @@ export default function UseCaseCard({ useCase: u, locale }: { useCase: UseCase; 
         <UseCaseMedia useCase={u} locale={locale} />
       </div>
       <div className="flex min-w-0 flex-col gap-2">
-        <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-          <h2 className="text-lg font-semibold">
+        {/* The date stays on the right even when the title wraps (it used to drop below long titles only) */}
+        <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 sm:flex-nowrap">
+          <h2 className="min-w-0 text-lg font-semibold">
             <Link href={`/usecases/${u.id}`} className={linkClass}>
               {u.title[locale]}
             </Link>
           </h2>
-          <span className="text-xs text-[var(--ds-fg-muted)]">
+          <span className="shrink-0 whitespace-nowrap text-xs text-[var(--ds-fg-muted)]">
             {t('added')} <time dateTime={u.added}>{u.added}</time>
           </span>
         </div>
