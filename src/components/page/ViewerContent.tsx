@@ -11,6 +11,7 @@ import HeaderPanel from '@/components/viewer/HeaderPanel';
 import ImagePane, { type PlaceImages } from '@/components/viewer/ImagePane';
 import ModelPane from '@/components/viewer/ModelPane';
 import VrmPane from '@/components/viewer/VrmPane';
+import XmlPane from '@/components/viewer/XmlPane';
 import { parseBoneFilter, type BoneFilter } from '@/lib/vrm/script';
 import ApparatusPane from '@/components/viewer/ApparatusPane';
 import EntitiesPane from '@/components/viewer/EntitiesPane';
@@ -77,7 +78,7 @@ function expandConfig(index: number, config: ParallelConfig) {
 
 type State =
   | { status: 'loading' }
-  | { status: 'ready'; tei: Document }
+  | { status: 'ready'; tei: Document; text: string }
   | { status: 'error'; error: LoadError };
 
 function ErrorMessage({ error }: { error: LoadError }) {
@@ -126,7 +127,7 @@ function Toggle({ pressed, onClick, children }: { pressed: boolean; onClick: () 
   );
 }
 
-type PaneKey = 'image' | 'model' | 'vrm' | 'text' | 'apparatus' | 'entities' | 'speech' | 'map' | 'timeline';
+type PaneKey = 'image' | 'model' | 'vrm' | 'text' | 'apparatus' | 'entities' | 'speech' | 'map' | 'timeline' | 'xml';
 
 // ペインを横に並べられないとき（狭い画面と、本文を並べて読むとき）に、1 つずつ切り替えるタブ
 function PaneTabs({
@@ -151,6 +152,7 @@ function PaneTabs({
     speech: t('speech'),
     map: t('map'),
     timeline: t('timeline'),
+    xml: t('xml'),
   };
   return (
     <div role="tablist" aria-label={t('panes')} className={`flex shrink-0 gap-1 border-b border-[var(--ds-border)] ${className}`}>
@@ -217,6 +219,7 @@ function Column({
   onHasMap,
   showTimeline,
   onHasTimeline,
+  showXml,
   wit,
   xslParam,
 }: {
@@ -256,6 +259,8 @@ function Column({
   showTimeline: boolean;
   /** この列に年表に出せる日時（correspDesc・event・日付属性つきの date）があるか */
   onHasTimeline: (index: number, has: boolean) => void;
+  /** 原文の XML を出すか（panes に xml と書いたときだけ） */
+  showXml: boolean;
   /** 異文の箇所で見せる伝本（?wit=） */
   wit: string | null;
   /** 表示スタイルの切り替え（?xsl=line / reading / notes / ocr / analysis 等） */
@@ -272,7 +277,7 @@ function Column({
     loadSource(src, ac.signal)
       .then((loaded) => {
         if (loaded.kind === 'config') expandConfig(index, loaded.config);
-        else setState({ status: 'ready', tei: loaded.tei });
+        else setState({ status: 'ready', tei: loaded.tei, text: loaded.text });
       })
       .catch((e) => {
         if ((e as Error).name === 'AbortError') return;
@@ -378,6 +383,8 @@ function Column({
   const hasTimeline = useMemo(() => (state.status === 'ready' ? hasTimelineData(state.tei) : false), [state]);
   useEffect(() => onHasTimeline(index, hasTimeline), [hasTimeline, index, onHasTimeline]);
   const withTimeline = showTimeline && hasTimeline;
+  // 原文の XML。どの TEI にもあるので、ある・無いの判定は要らない
+  const withXml = showXml;
   // 出すペイン。1 列のときは広い画面で横に並べる（補助ペインは右カラムにまとめて積み、本文の表示領域を広く保つ）。
   // 狭い画面と、本文を並べて読むときは、タブで 1 つずつ出す
   const analysisPanes: PaneKey[] = [
@@ -386,6 +393,7 @@ function Column({
     ...(withSpeech ? (['speech'] as const) : []),
     ...(withMap ? (['map'] as const) : []),
     ...(withTimeline ? (['timeline'] as const) : []),
+    ...(withXml ? (['xml'] as const) : []),
   ];
   const panes: PaneKey[] = [
     ...(imaged ? (['image'] as const) : []),
@@ -605,6 +613,11 @@ function Column({
                 />
               </div>
             )}
+            {withXml && (
+              <div className={analysisPaneClass('xml')}>
+                <XmlPane text={state.text} />
+              </div>
+            )}
           </div>
         )}
         </div>
@@ -682,6 +695,7 @@ function Reader({ sources }: { sources: string[] }) {
   const showSpeech = paneShown(panes, 'speech');
   const showMap = paneShown(panes, 'map');
   const showTimeline = paneShown(panes, 'timeline');
+  const showXml = paneShown(panes, 'xml');
   // 各ペインに出せる中身がある列があるときだけ、ツールバーにそのボタンを出す
   const [imageColumns, onHasImages] = useColumnFlags();
   const [modelColumns, onHasModel] = useColumnFlags();
@@ -776,6 +790,9 @@ function Reader({ sources }: { sources: string[] }) {
             {t('scrollSync')}
           </Toggle>
         )}
+        <Toggle pressed={showXml} onClick={() => updateParams({ panes: togglePane(panes, 'xml') })}>
+          {t('xml')}
+        </Toggle>
         <AddText />
         <button
           type="button"
@@ -823,6 +840,7 @@ function Reader({ sources }: { sources: string[] }) {
             onHasMap={onHasMap}
             showTimeline={showTimeline}
             onHasTimeline={onHasTimeline}
+            showXml={showXml}
             wit={wit}
             xslParam={xslParam}
           />

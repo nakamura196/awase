@@ -388,7 +388,9 @@
     "timeline": "Timeline",
     "timelineCount": "{count} timeline entries",
     "changeSource": "Open another",
-    "vrm": "Read aloud"
+    "vrm": "Read aloud",
+    "xml": "XML",
+    "xmlLines": "{count} lines"
   },
   "Model": {
     "title": "3D model",

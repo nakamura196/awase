@@ -134,3 +134,26 @@ test('u を複数渡すと本文を横に並べ、閉じたり足したりでき
   await expect(columns).toHaveCount(2);
   expect(new URL(page.url()).searchParams.getAll('u')).toEqual([second, TEI_URL]);
 });
+
+test('XML ペイン: ボタンで出し入れし、原文を色付きで見せる', async ({ page }) => {
+  await page.goto(open(''));
+  await expect(page.getByTestId('text-pane')).toBeVisible();
+  await expect(page.getByTestId('xml-pane')).toHaveCount(0);
+
+  await page.getByRole('button', { name: 'XML', exact: true }).click();
+  const xml = page.getByTestId('xml-pane');
+  await expect(xml).toBeVisible();
+  await expect(xml).toContainText('<TEI');
+  await expect(xml.locator('.awase-xml-tag').first()).toBeVisible();
+  expect(new URL(page.url()).searchParams.get('panes')).toContain('xml');
+
+  await page.getByRole('button', { name: 'XML', exact: true }).click();
+  await expect(xml).toHaveCount(0);
+});
+
+test('XML ペイン: panes=text,xml で開く', async ({ page }) => {
+  await page.goto(open('&panes=text,xml'));
+  const xml = page.getByTestId('xml-pane');
+  await expect(xml).toContainText('<TEI');
+  await expect(xml.locator('.awase-xml-attr-name').first()).toBeVisible();
+});

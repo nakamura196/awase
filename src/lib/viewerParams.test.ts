@@ -136,3 +136,19 @@ describe('vrm（明示したときだけ出すペイン）', () => {
     expect(togglePane('text,vrm', 'vrm')).toBe('text');
   });
 });
+
+describe('xml（明示したときだけ出すペイン）', () => {
+  it('panes を書かなければ出さず、書いたら出す', () => {
+    expect(paneShown(null, 'xml')).toBe(false);
+    expect(paneShown('text,xml', 'xml')).toBe(true);
+    expect(paneShown('text,map', 'xml')).toBe(false);
+  });
+  it('書いていない状態から出すと、ほかのペインも全部書き出す', () => {
+    expect(togglePane(null, 'xml')).toBe('text,image,model,apparatus,entities,speech,map,timeline,xml');
+  });
+  it('出し入れする', () => {
+    expect(togglePane('text', 'xml')).toBe('text,xml');
+    expect(togglePane('text,xml', 'xml')).toBe('text');
+    expect(togglePane('text,image,model,apparatus,entities,speech,map,timeline,xml', 'xml')).toBeNull();
+  });
+});

@@ -538,3 +538,70 @@
 .awase-text [data-awase-speech] {
   cursor: pointer;
 }
+
+/* XML ペイン（src/components/viewer/XmlPane.tsx）。色は明るい背景・暗い背景のそれぞれで読める値にする */
+.awase-xml {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.8125rem;
+  line-height: 1.6;
+  color: var(--ds-fg);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  tab-size: 2;
+}
+
+.awase-xml-tag {
+  color: #0b5394;
+  font-weight: 600;
+}
+
+.awase-xml-attr-name {
+  color: #8a4b08;
+}
+
+.awase-xml-attr-value {
+  color: #1a7f37;
+}
+
+.awase-xml-punct {
+  color: var(--ds-fg-muted);
+}
+
+.awase-xml-comment {
+  color: #6e7781;
+  font-style: italic;
+}
+
+.awase-xml-pi,
+.awase-xml-cdata {
+  color: #8250df;
+}
+
+.awase-xml-entity {
+  color: #bc4c00;
+}
+
+.dark .awase-xml-tag {
+  color: #79c0ff;
+}
+
+.dark .awase-xml-attr-name {
+  color: #e3b341;
+}
+
+.dark .awase-xml-attr-value {
+  color: #7ee787;
+}
+
+.dark .awase-xml-comment {
+  color: #8b949e;
+}
+
+.dark .awase-xml-pi,
+.dark .awase-xml-cdata {
+  color: #d2a8ff;
+}
+
+.dark .awase-xml-entity {
+  color: #ffa657;
+}

@@ -388,7 +388,9 @@
     "timeline": "年表",
     "timelineCount": "年表 {count} 件",
     "changeSource": "別の資料を開く",
-    "vrm": "読み上げ"
+    "vrm": "読み上げ",
+    "xml": "XML",
+    "xmlLines": "{count} 行"
   },
   "Model": {
     "title": "3D モデル",
