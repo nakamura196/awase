@@ -62,7 +62,17 @@
     "dtsDescription": "Browse and open texts from Distributed Text Services (DTS) catalogs.",
     "useCasesHeading": "Use cases",
     "useCasesLead": "Examples of Awase with real TEI collections. Click a card to open the material directly in Awase.",
-    "useCasesAll": "View all use cases ({count})"
+    "useCasesAll": "View all use cases ({count})",
+    "openTitle": "Open a URL",
+    "openLead": "Paste the URL of a TEI/XML file or a DTS API (entry point or collection). Awase looks at what it gets and opens it in the viewer or the DTS browser.",
+    "openLabel": "TEI/XML or DTS URL",
+    "open": "Open",
+    "opening": "Checking…",
+    "openInvalid": "This is not a URL. Enter one starting with https://.",
+    "openErrorStatus": "Could not load it (HTTP {status}).",
+    "openErrorFetch": "Could not load it. Check the URL, and whether the server allows other sites to read it (CORS).",
+    "openErrorDtsNoEntry": "This looks like a DTS collection, but its entry point was not found. Enter the entry point URL instead.",
+    "openErrorUnknown": "This does not look like TEI/XML or DTS."
   },
   "UseCases": {
     "title": "Use cases",

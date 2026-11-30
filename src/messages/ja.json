@@ -62,7 +62,17 @@
     "dtsDescription": "公開されている古典・歴史資料の目録（DTS）をたどり、選んで開きます。",
     "useCasesHeading": "ユースケース（利用例）",
     "useCasesLead": "実際の TEI 資料で Awase を使った例です。カードを押すと、そのまま Awase で開きます。",
-    "useCasesAll": "すべてのユースケースを見る（{count} 件）"
+    "useCasesAll": "すべてのユースケースを見る（{count} 件）",
+    "openTitle": "URL を入れて開く",
+    "openLead": "TEI/XML のファイルか、DTS の API（入口・コレクション）の URL を入れてください。中身を見て、ビューアか資料目録で開きます。",
+    "openLabel": "TEI/XML または DTS の URL",
+    "open": "開く",
+    "opening": "確認中…",
+    "openInvalid": "URL の形になっていません。https:// から始まる URL を入れてください。",
+    "openErrorStatus": "読み込めませんでした（HTTP {status}）。",
+    "openErrorFetch": "読み込めませんでした。URL が正しいか、そのサーバがほかのサイトからの読み込みを許しているか（CORS）を確かめてください。",
+    "openErrorDtsNoEntry": "DTS のコレクションのようですが、その入口（エントリポイント）が見つかりませんでした。入口の URL を入れてください。",
+    "openErrorUnknown": "TEI/XML でも DTS でもないようです。"
   },
   "UseCases": {
     "title": "ユースケース",
