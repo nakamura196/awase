@@ -10,7 +10,7 @@ import { fetchJson } from '@/lib/dts/fetch';
 import { parseEntry, type DtsEntry } from '@/lib/dts/entry';
 import { parseCollection, parseNavigationResource, type DtsCollection, type DtsNode } from '@/lib/dts/collection';
 import { buildTree, parseNavigation, shortLabel, type CitableUnit, type UnitNode } from '@/lib/dts/navigation';
-import { collectionUrl, documentUrl, navigationUrl, nodeTarget, xmlMediaType, DEFAULT_BASE } from '@/lib/dts/urls';
+import { canOpenUnit, collectionUrl, documentUrl, navigationUrl, nodeTarget, xmlMediaType, DEFAULT_BASE } from '@/lib/dts/urls';
 import { nextPage } from '@/lib/dts/json';
 import { resolveUrl } from '@/lib/dts/url';
 import DtsMetadata from '@/components/dts/DtsMetadata';
@@ -283,10 +283,13 @@ function UnitItem({
           {open ? '▾' : '▸'}
         </button>
         <span className="font-mono text-sm break-all">{shortLabel(unit)}</span>
-        <OpenLinks
-          u={documentUrl(docTemplate, entryUrl, resource, unit.identifier, tree)}
-          xml={documentUrl(docTemplate, entryUrl, resource, unit.identifier, tree, xmlType)}
-        />
+        {/* 本文の窓口が ref を受けないと、単位のリンクも資料全体を開いてしまうので出さない */}
+        {canOpenUnit(docTemplate) && (
+          <OpenLinks
+            u={documentUrl(docTemplate, entryUrl, resource, unit.identifier, tree)}
+            xml={documentUrl(docTemplate, entryUrl, resource, unit.identifier, tree, xmlType)}
+          />
+        )}
       </div>
       {open && (
         <div className="ml-5">
@@ -535,7 +538,7 @@ function DtsBody({ base, target, tree, intro }: { base: string; target: string |
 
   return (
     <CommonLayout>
-      <PageContainer width="text" className="space-y-6">
+      <PageContainer className="space-y-6">
         <header className="space-y-3">
           <h1 className="text-3xl font-bold text-[var(--ds-fg)] [font-family:var(--ds-font-serif)]">{t('title')}</h1>
           <p className="text-sm sm:text-base text-[var(--ds-fg-muted)]">{t('lead')}</p>

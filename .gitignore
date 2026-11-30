@@ -49,3 +49,6 @@ next-env.d.ts
 # content/news/*.md から scripts/build-news.mjs が作る
 /src/lib/news.generated.json
 .vercel
+
+# content/cookbook/recipes.json から scripts/build-cookbook.mjs が作る DTS（静的）
+/public/cookbook/dts/
