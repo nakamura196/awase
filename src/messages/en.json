@@ -466,5 +466,8 @@
     "supported": "Supported",
     "unsupported": "Not supported yet",
     "unsupportedNote": "Not supported yet:"
+  },
+  "PageToc": {
+    "title": "On this page"
   }
 }

@@ -466,5 +466,8 @@
     "supported": "対応済み",
     "unsupported": "未対応",
     "unsupportedNote": "未対応:"
+  },
+  "PageToc": {
+    "title": "目次"
   }
 }
