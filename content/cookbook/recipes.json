@@ -155,8 +155,8 @@
         "en": "Highlighting with @rend"
       },
       "summary": {
-        "ja": "hi の @rend で、太字・斜体・上付き・下線などの見た目を記録します。Awase は bold・italic・sup・sub・underline などの値を CSS に対応させて表示します。",
-        "en": "The @rend attribute on hi records how a passage looks in the source: bold, italic, superscript, underline, and so on. Awase maps values such as bold, italic, sup, sub, and underline to CSS."
+        "ja": "@rend で、太字・斜体・上付き・下線などの見た目を記録します。Awase は bold・italic・sup・sub・underline・smallcaps・strikethrough・center など、よく使われる値を CSS に対応させます。hi に限らず、どの要素の @rend でも効きます。空白で区切って複数の値を書けます。",
+        "en": "The @rend attribute records how a passage looks in the source: bold, italic, superscript, underline, and so on. Awase maps common values such as bold, italic, sup, sub, underline, smallcaps, strikethrough, and center to CSS, on hi and on any other element. Several values can be combined, separated by spaces."
       },
       "viewer": {},
       "expect": [
@@ -183,6 +183,31 @@
           "css": {
             "text-decoration-line": "underline"
           }
+        },
+        {
+          "selector": "[data-testid=\"text-pane\"] tei-hi[rend=\"smallcaps\"]",
+          "css": {
+            "font-variant-caps": "small-caps"
+          }
+        },
+        {
+          "selector": "[data-testid=\"text-pane\"] tei-hi[rend=\"strikethrough\"]",
+          "css": {
+            "text-decoration-line": "line-through"
+          }
+        },
+        {
+          "selector": "[data-testid=\"text-pane\"] tei-hi[rend=\"bold italic\"]",
+          "css": {
+            "font-weight": "700",
+            "font-style": "italic"
+          }
+        },
+        {
+          "selector": "[data-testid=\"text-pane\"] tei-p[rend=\"center\"]",
+          "css": {
+            "text-align": "center"
+          }
         }
       ],
       "status": "supported"
@@ -201,8 +226,8 @@
         "en": "Declared styles with @rendition"
       },
       "summary": {
-        "ja": "tagsDecl の rendition に CSS を宣言しておき、hi の @rendition から参照します。見た目の指定を 1 か所にまとめられる書き方です。",
-        "en": "A rendition element in tagsDecl declares a CSS style once, and @rendition on hi points to it. This keeps appearance rules in one place."
+        "ja": "tagsDecl の rendition に CSS を宣言しておき、要素の @rendition（#id）から参照します。見た目の指定を 1 か所にまとめられる書き方です。Awase は @scheme が css（または無指定）の宣言を読み、@style と同じ安全な性質だけを使います。空白で区切って複数を指せます。",
+        "en": "A rendition element in tagsDecl declares a CSS style once, and @rendition (#id) on an element points to it. This keeps appearance rules in one place. Awase reads declarations whose @scheme is css (or absent), keeps the same safe properties as for @style, and accepts several pointers separated by spaces."
       },
       "viewer": {},
       "expect": [
@@ -211,13 +236,16 @@
           "css": {
             "font-weight": "700"
           }
+        },
+        {
+          "selector": "[data-testid=\"text-pane\"] tei-hi[rendition=\"#b #red\"]",
+          "css": {
+            "font-weight": "700",
+            "color": "rgb(198, 40, 40)"
+          }
         }
       ],
-      "status": "unsupported",
-      "note": {
-        "ja": "@rendition が指す宣言を読まないので、見た目が付きません。",
-        "en": "The declaration that @rendition points to is not read, so no style is applied."
-      }
+      "status": "supported"
     },
     {
       "id": "style-attr",
@@ -232,23 +260,32 @@
         "en": "Inline CSS with @style"
       },
       "summary": {
-        "ja": "要素に @style で CSS を直接書く方法です。Awase は安全のため、margin-top・margin-bottom・text-indent だけを通し、そのほかは無視します。",
-        "en": "The @style attribute puts CSS directly on an element. For safety Awase passes only margin-top, margin-bottom, and text-indent, and ignores every other property."
+        "ja": "要素に @style で CSS を直接書く方法です。Awase は、文字の見た目（太さ・斜体・色・下線など）と、字下げ・余白・揃えの性質を通します。位置を動かす性質（position など）や、外の資源を読み込む値（url() など）は、安全のため無視します。",
+        "en": "The @style attribute puts CSS directly on an element. Awase passes properties that change how text looks (weight, style, colour, decoration, and so on) and those for indentation, margins, and alignment. For safety it ignores properties that move an element, such as position, and values that load other resources, such as url()."
       },
       "viewer": {},
       "expect": [
         {
-          "selector": "[data-testid=\"text-pane\"] tei-hi[style]",
+          "selector": "[data-testid=\"text-pane\"] tei-hi[style*=\"font-weight\"]",
           "css": {
             "font-weight": "700"
           }
+        },
+        {
+          "selector": "[data-testid=\"text-pane\"] tei-p[style*=\"text-indent\"]",
+          "css": {
+            "text-indent": "32px"
+          }
+        },
+        {
+          "selector": "[data-testid=\"text-pane\"] tei-hi[style*=\"color\"]",
+          "css": {
+            "color": "rgb(198, 40, 40)",
+            "position": "static"
+          }
         }
       ],
-      "status": "unsupported",
-      "note": {
-        "ja": "字下げなどは効きますが、太字など上記以外の指定は無視されます。",
-        "en": "Indentation works, but other properties such as bold are ignored."
-      }
+      "status": "supported"
     },
     {
       "id": "list",
@@ -450,8 +487,8 @@
         "en": "Marginal notes (@place)"
       },
       "summary": {
-        "ja": "note の @place で、注が原本のどこに書かれていたか（margin・top など）を記録します。",
-        "en": "The @place attribute on note records where the note appears in the source, such as margin or top."
+        "ja": "note の @place で、注が原本のどこに書かれていたか（margin・top など）を記録します。Awase は、余白・頭・脚の注を本文の行から外して塊にし、置き場所を札で示します。脚注・後注（foot・end）は行内に残します。",
+        "en": "The @place attribute on note records where the note appears in the source, such as margin or top. Awase takes notes in the margins, head, or foot of the page out of the line, shows them as blocks, and labels where they were. Footnotes and endnotes (foot, end) stay in the line."
       },
       "viewer": {},
       "expect": [
@@ -460,13 +497,21 @@
           "css": {
             "display": "block"
           }
+        },
+        {
+          "selector": "[data-testid=\"text-pane\"] tei-note[place=\"top\"]",
+          "css": {
+            "display": "block"
+          }
+        },
+        {
+          "selector": "[data-testid=\"text-pane\"] tei-note[place=\"foot\"]",
+          "css": {
+            "display": "inline"
+          }
         }
       ],
-      "status": "unsupported",
-      "note": {
-        "ja": "@place を見ずに、行内の注と同じに表示します。",
-        "en": "@place is ignored and the note is shown inline, like an ordinary note."
-      }
+      "status": "supported"
     },
     {
       "id": "said",
@@ -625,6 +670,12 @@
         {
           "selector": "[data-testid=\"text-pane\"] tei-add[place=\"above\"]",
           "text": "new"
+        },
+        {
+          "selector": "[data-testid=\"text-pane\"] tei-add[place=\"above\"]",
+          "css": {
+            "vertical-align": "super"
+          }
         }
       ],
       "status": "supported"
@@ -765,14 +816,36 @@
         "en": "Tables (table / row / cell)"
       },
       "summary": {
-        "ja": "table・row・cell で表を書きます。Awase は罫線付きの表として表示します。",
-        "en": "table, row, and cell encode a table. Awase renders it as a bordered table."
+        "ja": "table・row・cell で表を書きます。Awase は罫線付きの表として表示し、@role=\"label\" の行・欄を見出しとして太字にし、table の中の head を表の題にします。",
+        "en": "table, row, and cell encode a table. Awase renders it as a bordered table, sets rows and cells with @role=\"label\" in bold as headings, and shows a head inside table as the caption."
       },
       "viewer": {},
       "expect": [
         {
+          "selector": "[data-testid=\"text-pane\"] tei-table",
+          "css": {
+            "display": "table"
+          }
+        },
+        {
+          "selector": "[data-testid=\"text-pane\"] tei-table > tei-head",
+          "text": "Places and years",
+          "css": {
+            "display": "table-caption"
+          }
+        },
+        {
           "selector": "[data-testid=\"text-pane\"] tei-table tei-row",
+          "css": {
+            "display": "table-row"
+          },
           "count": 2
+        },
+        {
+          "selector": "[data-testid=\"text-pane\"] tei-row[role=\"label\"] tei-cell",
+          "css": {
+            "font-weight": "700"
+          }
         },
         {
           "selector": "[data-testid=\"text-pane\"] tei-cell",
@@ -994,8 +1067,8 @@
         "en": "Ruby annotations (ruby / rb / rt)"
       },
       "summary": {
-        "ja": "漢字（rb）に読み（rt）を添える ruby 要素です。",
-        "en": "The ruby element attaches a reading (rt) to base text (rb)."
+        "ja": "漢字（rb）に読み（rt）を添える ruby 要素です。Awase はブラウザのルビとして、読みを小さく添えて表示します。青空文庫 TEI の span[type=ruby] の書き方にも対応しています。",
+        "en": "The ruby element attaches a reading (rt) to base text (rb). Awase shows it as browser ruby, with the reading set small beside the base text. The Aozora Bunko form span[type=ruby] is supported too."
       },
       "viewer": {},
       "expect": [
@@ -1003,14 +1076,17 @@
           "selector": "[data-testid=\"text-pane\"] tei-ruby",
           "css": {
             "display": "ruby"
+          },
+          "count": 2
+        },
+        {
+          "selector": "[data-testid=\"text-pane\"] tei-rt",
+          "css": {
+            "display": "ruby-text"
           }
         }
       ],
-      "status": "unsupported",
-      "note": {
-        "ja": "青空文庫 TEI の span[type=ruby] の書き方だけを整形します。TEI 標準の ruby / rb / rt は、本文の後ろに読みが続く形で表示されます。",
-        "en": "Only the Aozora Bunko form span[type=ruby] is styled. The standard ruby / rb / rt elements show the reading inline after the base text."
-      }
+      "status": "supported"
     },
     {
       "id": "vertical-writing",

@@ -69,7 +69,7 @@ test('the Cookbook page lists every recipe by category, with the status and link
   await expect(card.getByTestId('recipe-status')).toHaveAttribute('data-status', 'supported');
   await expect(card.getByRole('link', { name: 'TEI/XML' })).toHaveAttribute('href', '/cookbook/hi-rend.xml');
   await expect(card.getByRole('link', { name: 'Open in Awase' })).toHaveAttribute('href', /\/viewer\/?\?u=http.*cookbook%2Fhi-rend\.xml/);
-  await expect(page.locator('#note-margin').getByTestId('recipe-status')).toHaveAttribute('data-status', 'unsupported');
+  await expect(page.locator('#facs-zone-line').getByTestId('recipe-status')).toHaveAttribute('data-status', 'unsupported');
 });
 
 test('a recipe page shows the TEI source, the chapter link and the viewer / DTS links', async ({ page }) => {
@@ -80,7 +80,7 @@ test('a recipe page shows the TEI source, the chapter link and the viewer / DTS 
   await expect(page.getByRole('link', { name: 'Open in Awase' })).toHaveAttribute('href', /\/viewer\/?\?u=http.*hi-rend\.xml/);
   await expect(page.getByRole('link', { name: 'Open in DTS catalog' })).toHaveAttribute('href', /\/dts\/?\?base=.*cookbook%2Fdts%2Findex\.json/);
   await expect(page.getByTestId('recipe-note')).toHaveCount(0);
-  await page.goto('/en/cookbook/rendition/');
+  await page.goto('/en/cookbook/facs-zone-line/');
   await expect(page.getByTestId('recipe-note')).toBeVisible();
 });
 

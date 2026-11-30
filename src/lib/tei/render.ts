@@ -7,6 +7,7 @@ import { htmlAttrName, htmlTagName, isIndentation, safeUrl } from './attrs';
 import { appId, textApps } from './apparatus';
 import { entityId, textEntities } from './entities';
 import { speechId, textSpeeches } from './speech';
+import { joinStyles, readRenditions, renditionStyle, sanitizeStyle, type RenditionMap } from './style';
 
 export interface RenderContext {
   /** 部品を作る先の文書（ブラウザの document） */
@@ -19,6 +20,8 @@ export interface RenderContext {
   entityNumbers?: Map<Element, number>;
   /** 本文の発話要素（sp・said）の番号（1 から）。speech ペインの行と結ぶ id を付けるのに使う */
   speechNumbers?: Map<Element, number>;
+  /** teiHeader の tagsDecl で宣言された見た目（<rendition>）。@rendition から引く */
+  renditions?: RenditionMap;
 }
 
 /** 部品を作ったあとに手を足す処理。戻り値 false なら子を写さない */
@@ -102,27 +105,10 @@ const BEHAVIORS: Record<string, Behavior> = {
   },
 };
 
-function copyAttributes(src: Element, el: HTMLElement) {
+function copyAttributes(src: Element, el: HTMLElement, ctx: RenderContext) {
   for (const attr of Array.from(src.attributes)) {
-    if (attr.name === 'style') {
-      const safeParts: string[] = [];
-      for (const decl of attr.value.split(';')) {
-        const idx = decl.indexOf(':');
-        if (idx < 0) continue;
-        const prop = decl.slice(0, idx).trim().toLowerCase();
-        const val = decl.slice(idx + 1).trim();
-        if (
-          (prop === 'margin-top' || prop === 'text-indent' || prop === 'margin-bottom') &&
-          /^-?\d+(\.\d+)?(rem|em|px|ch)$/.test(val)
-        ) {
-          safeParts.push(`${prop}: ${val}`);
-        }
-      }
-      if (safeParts.length > 0) {
-        el.setAttribute('style', safeParts.join('; '));
-      }
-      continue;
-    }
+    // @style は、見た目を変えるだけの安全な宣言に絞って写す（style.ts）。@rendition の宣言と合わせて下で付ける
+    if (attr.name === 'style') continue;
     const name = htmlAttrName(attr.name);
     if (!name) continue;
     try {
@@ -131,6 +117,12 @@ function copyAttributes(src: Element, el: HTMLElement) {
       // HTML の属性名として使えない名前は捨てる
     }
   }
+  // @rendition が指す宣言を先に、要素自身の @style を後に置く（後ろが勝つ）
+  const style = joinStyles(
+    ctx.renditions ? renditionStyle(src.getAttribute('rendition'), ctx.renditions) : '',
+    sanitizeStyle(src.getAttribute('style')),
+  );
+  if (style) el.setAttribute('style', style);
 }
 
 function renderNode(node: Node, ctx: RenderContext): Node | null {
@@ -159,7 +151,7 @@ function renderChildren(src: Element, parent: HTMLElement, ctx: RenderContext) {
 export function renderElement(src: Element, ctx: RenderContext): HTMLElement {
   const el = ctx.doc.createElement(htmlTagName(src.localName));
   el.setAttribute('data-origname', src.localName);
-  copyAttributes(src, el);
+  copyAttributes(src, el, ctx);
   const entN = ctx.entityNumbers?.get(src);
   if (entN) {
     if (!el.id) el.id = entityId(entN);
@@ -181,12 +173,13 @@ export function renderElement(src: Element, ctx: RenderContext): HTMLElement {
  * teiHeader と facsimile・standOff は本文ペインには出さない（ヘッダーの欄・画像ペインが受け持つ）。
  */
 export function renderTeiText(tei: Document, ctx: RenderContext): DocumentFragment {
-  if (!ctx.appNumbers || !ctx.entityNumbers || !ctx.speechNumbers) {
+  if (!ctx.appNumbers || !ctx.entityNumbers || !ctx.speechNumbers || !ctx.renditions) {
     ctx = {
       ...ctx,
       appNumbers: ctx.appNumbers ?? new Map(textApps(tei).map((app, i) => [app, i + 1])),
       entityNumbers: ctx.entityNumbers ?? new Map(textEntities(tei).map((ent, i) => [ent, i + 1])),
       speechNumbers: ctx.speechNumbers ?? new Map(textSpeeches(tei).map((sp, i) => [sp, i + 1])),
+      renditions: ctx.renditions ?? readRenditions(tei),
     };
   }
   const frag = ctx.doc.createDocumentFragment();

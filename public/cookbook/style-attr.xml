@@ -19,6 +19,8 @@
   <text>
     <body>
       <p style="text-indent: 2em">An indented paragraph, with <hi style="font-weight: bold">a bold phrase</hi> inside.</p>
+      <p>Colours apply, but <hi style="position: fixed; top: 0; color: rgb(198, 40, 40)">this phrase</hi> stays in place:
+        properties that move an element are dropped.</p>
     </body>
   </text>
 </TEI>
