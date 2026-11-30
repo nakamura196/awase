@@ -73,3 +73,20 @@ test('the two examples fill the box and open the viewer or the DTS browser', asy
   await page.getByTestId('home-open-examples').getByRole('button', { name: /TEI/ }).click();
   await expect(page).toHaveURL(/\/ja\/viewer\/?\?u=https%3A%2F%2Ftei-eaj\.github\.io%2Fkoui%2Fdata%2F01_with_wit_images\.xml/);
 });
+
+// The image viewer package ships its own compiled Tailwind CSS. When it was loaded only by the viewer page,
+// it stayed after client-side navigation back to the top and its w-full beat sm:w-auto:
+// the "Open" button took the whole row and the URL field shrank to a few pixels.
+test('the top form keeps its layout after coming back from the viewer', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await openFromTop(page, 'https://dts.example.org/tei/sample.xml');
+  await expect(page).toHaveURL(/\/ja\/viewer\//);
+  await page.locator('header').getByRole('link', { name: 'Awase', exact: true }).first().click();
+  await expect(page).toHaveURL(/\/ja\/$/);
+  const field = page.getByLabel('TEI/XML または DTS の URL');
+  const button = page.getByTestId('home-open-form').getByRole('button');
+  await expect(field).toBeVisible();
+  const fw = (await field.boundingBox())!.width;
+  const bw = (await button.boundingBox())!.width;
+  expect(fw).toBeGreaterThan(bw * 3);
+});
