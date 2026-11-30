@@ -31,7 +31,7 @@ export function navigationUrl(template: string, entryUrl: string, resource: stri
   if (!template.includes('{')) {
     const base = resolveUrl(template, entryUrl);
     const u = new URL(base);
-    const hasResource = u.searchParams.has('resource') || u.searchParams.has('id') || u.pathname.includes(resource);
+    const hasResource = u.searchParams.has('resource') || u.searchParams.has('id') || pathNamesResource(u, resource);
     return appendQuery(base, { ...(hasResource ? {} : { id: resource }), ref, tree });
   }
   return resolveUrl(expandTemplate(template, { resource, ref, tree, down: 1 }), entryUrl);
@@ -49,7 +49,7 @@ export function documentUrl(
   if (!template.includes('{')) {
     const base = resolveUrl(template, entryUrl);
     const u = new URL(base);
-    const hasResource = u.searchParams.has('resource') || u.searchParams.has('id') || u.pathname.includes(resource);
+    const hasResource = u.searchParams.has('resource') || u.searchParams.has('id') || pathNamesResource(u, resource);
     return appendQuery(base, { ...(hasResource ? {} : { id: resource }), ref, tree });
   }
   return resolveUrl(expandTemplate(template, { resource, ref, tree, mediaType }), entryUrl);
@@ -69,6 +69,12 @@ export function nodeTarget(node: { id: string; collection?: string }, entryUrl: 
 export function xmlMediaType(mediaTypes?: string[]): string | undefined {
   if (!mediaTypes || mediaTypes.length === 0) return 'application/xml';
   return mediaTypes.includes('application/xml') ? 'application/xml' : undefined;
+}
+
+/** URL の最後の区切り（拡張子を除く）が資料の id そのものか。静的な窓口（/cookbook/dts/navigation/<id>.json）では id を足さない */
+function pathNamesResource(u: URL, resource: string): boolean {
+  const last = decodeURIComponent(u.pathname.split('/').pop() ?? '');
+  return last === resource || last.replace(/\.[^.]+$/, '') === resource;
 }
 
 /** 単位ごとに開けるのは、本文の窓口が ref を受けるときだけ（受けないと ref が落ちて、資料全体が開く） */

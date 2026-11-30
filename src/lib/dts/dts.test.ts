@@ -166,3 +166,24 @@ describe('URL の組み立て', () => {
     expect(nextPage({})).toBeUndefined();
   });
 });
+
+describe('plain (template-less) URLs and the resource id', () => {
+  it('does not mistake a path that merely contains the id for one that names it', () => {
+    // resource "2" must still be added to /api/v2/dts/document
+    expect(documentUrl('https://example.org/api/v2/dts/document', 'https://example.org/api/v2/dts', '2')).toBe(
+      'https://example.org/api/v2/dts/document?id=2',
+    );
+    expect(navigationUrl('https://example.org/api/v2/dts/navigation', 'https://example.org/api/v2/dts', '2')).toBe(
+      'https://example.org/api/v2/dts/navigation?id=2',
+    );
+  });
+  it('does not add the id when the last path segment is the resource', () => {
+    expect(documentUrl('/cookbook/hi-rend.xml', 'https://awase.ldas.jp/cookbook/dts/index.json', 'hi-rend')).toBe(
+      'https://awase.ldas.jp/cookbook/hi-rend.xml',
+    );
+    expect(navigationUrl('/cookbook/dts/navigation/hi-rend.json', 'https://awase.ldas.jp/cookbook/dts/index.json', 'hi-rend')).toBe(
+      'https://awase.ldas.jp/cookbook/dts/navigation/hi-rend.json',
+    );
+  });
+});
+
