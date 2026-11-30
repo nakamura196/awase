@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TEI xmlns="http://www.tei-c.org/ns/1.0" xml:lang="en">
+  <teiHeader>
+    <fileDesc>
+      <titleStmt>
+        <title>Declared styles with @rendition</title>
+      </titleStmt>
+      <publicationStmt>
+        <publisher>Awase Cookbook</publisher>
+        <availability>
+          <licence target="https://creativecommons.org/publicdomain/zero/1.0/">CC0 1.0</licence>
+        </availability>
+      </publicationStmt>
+      <sourceDesc>
+        <p>Born digital. Dummy text written for the Awase Cookbook.</p>
+      </sourceDesc>
+    </fileDesc>
+    <encodingDesc>
+      <tagsDecl>
+        <rendition xml:id="b" scheme="css">font-weight: bold</rendition>
+        <rendition xml:id="red" scheme="css">color: rgb(198, 40, 40)</rendition>
+      </tagsDecl>
+    </encodingDesc>
+  </teiHeader>
+  <text>
+    <body>
+      <p>Only <hi rendition="#b">this phrase</hi> is declared as bold.</p>
+      <p>Two declarations can be combined: <hi rendition="#b #red">bold and red</hi>.</p>
+    </body>
+  </text>
+</TEI>

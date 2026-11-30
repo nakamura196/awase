@@ -16,6 +16,8 @@ export interface FacsTarget {
   image?: string;
   /** 面の中の範囲 [x, y, 幅, 高さ]。無ければ面全体 */
   region?: [number, number, number, number];
+  /** 面の大きさ [幅, 高さ]（範囲と同じ座標系）。IIIF でない画像に範囲の枠を描くときに使う */
+  size?: [number, number];
 }
 
 const IIIF_IMAGE =
@@ -107,11 +109,22 @@ export function readFacsimile(tei: Document, baseUrl?: string): Map<string, Facs
     // 範囲の座標は面と同じ座標系なので、面の左上を引いて画像の中の位置にする
     const ulx = num(surface.getAttribute('ulx')) ?? 0;
     const uly = num(surface.getAttribute('uly')) ?? 0;
+    const lrx = num(surface.getAttribute('lrx'));
+    const lry = num(surface.getAttribute('lry'));
+    const gw = num(graphic?.getAttribute('width') ?? null);
+    const gh = num(graphic?.getAttribute('height') ?? null);
+    const size: FacsTarget['size'] =
+      lrx !== undefined && lry !== undefined && lrx > ulx && lry > uly
+        ? [lrx - ulx, lry - uly]
+        : gw && gh
+          ? [gw, gh]
+          : undefined;
     const base: FacsTarget = {
       manifest,
       canvas: firstUrl(surface, ['sameAs', 'source', 'facs'], baseUrl) ?? firstUrl(graphic, ['n'], baseUrl),
       service,
       image,
+      ...(size ? { size } : {}),
     };
     const sid = xmlId(surface);
     if (sid) out.set(sid, base);
@@ -149,6 +162,72 @@ export function pageTarget(
 /** 異文の箇所（app@facs）の画像。範囲が複数あれば、書かれた順にすべて。引けない参照は飛ばす */
 export function facsTargets(value: string | null | undefined, facsimile: Map<string, FacsTarget>): FacsTarget[] {
   return localRefs(value).flatMap((id) => facsimile.get(id) ?? []);
+}
+
+// 中身の無い目印。押せないので、画像の範囲とは結ばない（pb は頁の画像として別に扱う）
+const MILESTONES = new Set(['pb', 'lb', 'cb', 'gb', 'milestone', 'anchor']);
+
+/** xml:id の無い要素に付ける id（本文ペインの部品と画像ペインを結ぶ） */
+export function facsId(n: number): string {
+  return `awase-facs-${n}`;
+}
+
+/**
+ * 本文の中で、@facs が画像の上の範囲（座標のある zone）を指す要素を、文書の順に。
+ * どの要素でもよい（ab・l・seg・line・p・persName など）。異文の箇所（app）と、中身の無い目印は除く。
+ * 何番目か（1 から）は、xml:id の無い要素に付ける id（facsId）と、画像ペインの見出しに使う
+ */
+export function textFacsElements(tei: Document): Element[] {
+  const zones = new Set<string>();
+  for (const zone of Array.from(tei.getElementsByTagNameNS('*', 'zone'))) {
+    const id = xmlId(zone);
+    if (id && hasCoords(zone)) zones.add(id);
+  }
+  if (zones.size === 0) return [];
+  return Array.from(tei.getElementsByTagNameNS('*', '*')).filter(
+    (el) =>
+      isSourceDocRegion(el, zones) ||
+      (el.hasAttribute('facs') &&
+        el.localName !== 'app' &&
+        !MILESTONES.has(el.localName) &&
+        !el.closest('teiHeader, facsimile, standOff, surface, zone') &&
+        localRefs(el.getAttribute('facs')).some((id) => zones.has(id))),
+  );
+}
+
+const hasCoords = (zone: Element) => ['ulx', 'uly', 'lrx', 'lry'].every((n) => num(zone.getAttribute(n)) !== undefined);
+
+/**
+ * sourceDoc の中の、本文の書かれた範囲（zone）。範囲そのものが画像の上の領域なので、@facs が無くても結ぶ。
+ * 範囲を頁にした文書（addZonePageBreaks が頭に pb type="awase-zone" を足したもの）は、頁の画像として出るので除く
+ */
+function isSourceDocRegion(el: Element, zones: Set<string>): boolean {
+  if (el.localName !== 'zone' || !el.closest('sourceDoc')) return false;
+  const id = xmlId(el);
+  if (!id || !zones.has(id) || !el.textContent?.trim()) return false;
+  return !Array.from(el.children).some((c) => c.localName === 'pb' && c.getAttribute('type') === 'awase-zone');
+}
+
+/** 本文の要素が画像の上で指す範囲。sourceDoc の範囲（zone）はそれ自身、ほかの要素は @facs の先 */
+export function elementFacsTargets(el: Element, facsimile: Map<string, FacsTarget>): FacsTarget[] {
+  if (el.localName === 'zone') {
+    const t = facsimile.get(xmlId(el) ?? '');
+    return t ? [t] : [];
+  }
+  return facsTargets(el.getAttribute('facs'), facsimile);
+}
+
+/**
+ * 引用の単位の宣言（refsDecl/citeStructure）の、いちばん上の単位が surface か。
+ * 西南戦争錦絵・荘園絵図（史料編纂所）は「page = surface、annotation = zone」と宣言している。
+ * そうした文書では、面（surface）を頁にし、範囲（zone）は頁の中の領域として扱う
+ */
+export function citesSurfaceAsPage(tei: Document): boolean {
+  return Array.from(tei.getElementsByTagNameNS('*', 'citeStructure')).some((cs) => {
+    if (cs.parentElement?.localName !== 'refsDecl') return false;
+    const last = (cs.getAttribute('match') ?? '').replace(/\[[^\]]*\]/g, '').split('/').filter(Boolean).pop() ?? '';
+    return last.replace(/^[\w-]+:/, '') === 'surface';
+  });
 }
 
 /**
@@ -193,12 +272,34 @@ export function pageBreaks(tei: Document): Element[] {
 
 /**
  * 頁の目印（pb）が 1 つも無く、本文が sourceDoc の範囲（zone）に収まっている文書（PTV の絵入源氏）では、
+ * （面を頁と宣言した文書は除く。そちらは面ごとに頁の目印を足す）
  * 本文を含む範囲の頭に、その範囲を指す頁の目印を足す。足した目印は type="awase-zone" で見分ける。
  * こうすると、pb@facs の文書と同じ仕組み（頁の画像・頁の移動）がそのまま使える
  */
 export function addZonePageBreaks(tei: Document): number {
   if (tei.getElementsByTagNameNS('*', 'pb').length > 0) return 0;
   let added = 0;
+  // 面（surface）を頁と宣言した文書では、面ごとに頁の目印を足す（範囲は頁の中の領域になる）
+  if (citesSurfaceAsPage(tei)) {
+    for (const sourceDoc of Array.from(tei.getElementsByTagNameNS('*', 'sourceDoc'))) {
+      for (const surface of Array.from(sourceDoc.getElementsByTagNameNS('*', 'surface'))) {
+        if (surface.parentElement?.closest('surface')) continue;
+        let sid = xmlId(surface);
+        if (!sid) {
+          sid = `awase-surface-${added + 1}`;
+          surface.setAttribute('xml:id', sid);
+        }
+        const pb = tei.createElementNS(surface.namespaceURI, 'pb');
+        pb.setAttribute('facs', `#${sid}`);
+        const n = surface.getAttribute('n');
+        if (n) pb.setAttribute('n', n);
+        pb.setAttribute('type', 'awase-surface');
+        surface.insertBefore(pb, surface.firstChild);
+        added++;
+      }
+    }
+    if (added > 0) return added;
+  }
   for (const sourceDoc of Array.from(tei.getElementsByTagNameNS('*', 'sourceDoc'))) {
     for (const zone of Array.from(sourceDoc.getElementsByTagNameNS('*', 'zone'))) {
       const id = xmlId(zone);

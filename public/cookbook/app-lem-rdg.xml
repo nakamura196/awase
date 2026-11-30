@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TEI xmlns="http://www.tei-c.org/ns/1.0" xml:lang="en">
+  <teiHeader>
+    <fileDesc>
+      <titleStmt>
+        <title>Critical apparatus (app / lem / rdg)</title>
+      </titleStmt>
+      <publicationStmt>
+        <publisher>Awase Cookbook</publisher>
+        <availability>
+          <licence target="https://creativecommons.org/publicdomain/zero/1.0/">CC0 1.0</licence>
+        </availability>
+      </publicationStmt>
+      <sourceDesc>
+        <listWit>
+          <witness xml:id="A">Manuscript A</witness>
+          <witness xml:id="B">Manuscript B</witness>
+          <witness xml:id="C">Manuscript C</witness>
+        </listWit>
+      </sourceDesc>
+    </fileDesc>
+  </teiHeader>
+  <text>
+    <body>
+      <p>The <app><lem wit="#A #B">grey</lem><rdg wit="#C">gray</rdg></app> cat sat on the
+        <app><lem wit="#A">mat</lem><rdg wit="#B #C">rug</rdg></app>.</p>
+    </body>
+  </text>
+</TEI>

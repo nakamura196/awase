@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TEI xmlns="http://www.tei-c.org/ns/1.0" xml:lang="en">
+  <teiHeader>
+    <fileDesc>
+      <titleStmt>
+        <title>Page images (pb@facs)</title>
+      </titleStmt>
+      <publicationStmt>
+        <publisher>Awase Cookbook</publisher>
+        <availability>
+          <licence target="https://creativecommons.org/publicdomain/zero/1.0/">CC0 1.0</licence>
+        </availability>
+      </publicationStmt>
+      <sourceDesc>
+        <p>Dummy text written for the Awase Cookbook. The page image is <ref target="https://dl.ndl.go.jp/pid/2585098">[源氏物語]. [1]</ref>, National Diet Library, Japan (Public Domain Mark), used only to show how a page links to an image.</p>
+      </sourceDesc>
+    </fileDesc>
+  </teiHeader>
+  <facsimile>
+    <surface xml:id="s1" ulx="0" uly="0" lrx="6507" lry="3800">
+      <graphic url="https://dl.ndl.go.jp/api/iiif/2585098/R0000003/full/1200,/0/default.jpg" sameAs="https://dl.ndl.go.jp/api/iiif/2585098/R0000003" width="6507px" height="3800px" mimeType="image/jpeg"/>
+    </surface>
+  </facsimile>
+  <text>
+    <body>
+      <p>
+        <pb n="1" facs="#s1"/>
+        <lb/>The first line of the page.
+        <lb/>The second line of the page.
+      </p>
+    </body>
+  </text>
+</TEI>

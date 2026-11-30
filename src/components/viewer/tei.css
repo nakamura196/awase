@@ -50,10 +50,15 @@
   overflow-y: auto;
 }
 
-/* 塊 */
-.awase-text :is(tei-text, tei-body, tei-front, tei-back, tei-div, tei-p, tei-ab, tei-lg, tei-sp,
+/* 塊。:where で包み、強さ（詳細度）を .awase-text の 1 つ分に抑える。
+   :is のままだと、中の最も強いもの（tei-quote[rend~='block']）の強さが全部に付き、
+   下の表（display: table）や行内の和歌（display: inline）の指定が負けていた */
+.awase-text :where(tei-text, tei-body, tei-front, tei-back, tei-div, tei-p, tei-ab, tei-lg, tei-sp,
   tei-list, tei-item, tei-head, tei-figure, tei-table, tei-row, tei-quote[rend~='block'],
-  tei-closer, tei-opener, tei-salute, tei-signed, tei-dateline, tei-castlist, tei-stage) {
+  tei-closer, tei-opener, tei-salute, tei-signed, tei-dateline, tei-castlist, tei-stage,
+  tei-titlepage, tei-doctitle, tei-titlepart, tei-byline, tei-docauthor, tei-docimprint, tei-docdate,
+  tei-argument, tei-epigraph, tei-trailer, tei-postscript, tei-cit[rend~='block'], tei-listbibl, tei-bibl[rend~='block'],
+  tei-sourcedoc, tei-surface, tei-zone, tei-line, tei-surfacegrp) {
   display: block;
 }
 .awase-text :is(tei-p, tei-ab, tei-lg, tei-sp, tei-list, tei-figure) {
@@ -81,6 +86,21 @@
   display: table-cell;
   padding: 0.25em 0.5em;
   border: 1px solid var(--ds-border);
+}
+/* 見出しの行・欄（@role="label"） */
+.awase-text :is(tei-row[role='label'] > tei-cell, tei-cell[role='label']) {
+  font-weight: 700;
+  background: color-mix(in srgb, var(--ds-fg) 5%, transparent);
+}
+/* 表の題（table の中の head）は、表の上に置く */
+.awase-text tei-table > tei-head {
+  display: table-caption;
+  caption-side: top;
+}
+/* 表の中の注 */
+.awase-text tei-table + tei-note,
+.awase-text tei-table tei-note[type='caption'] {
+  display: block;
 }
 .awase-text tei-speaker {
   font-weight: 700;
@@ -146,22 +166,96 @@
 }
 
 /* 文字の扱い */
-.awase-text tei-hi:is([rend~='bold'], [rend~='b']) {
+/* @rend のよく使われる値。hi に限らず、どの要素に付いていても効かせる。
+   :where で包んで強さを抑え、要素ごとの決まり（見出しの太さなど）や @style・@rendition が勝つようにする。
+   ここに無い値は見た目を変えない（@style か @rendition で書けば効く） */
+.awase-text :where([rend~='bold'], [rend~='b'], [rend~='strong']) {
   font-weight: 700;
 }
-.awase-text tei-hi:is([rend~='italic'], [rend~='i']) {
+.awase-text :where([rend~='italic'], [rend~='i'], [rend~='italics']) {
   font-style: italic;
 }
-.awase-text tei-hi[rend~='sup'] {
+.awase-text :where([rend~='sup'], [rend~='superscript']) {
   vertical-align: super;
   font-size: 0.75em;
 }
-.awase-text tei-hi[rend~='sub'] {
+.awase-text :where([rend~='sub'], [rend~='subscript']) {
   vertical-align: sub;
   font-size: 0.75em;
 }
-.awase-text tei-hi[rend~='underline'] {
-  text-decoration: underline;
+.awase-text :where([rend~='underline'], [rend~='u'], [rend~='ul']) {
+  text-decoration-line: underline;
+}
+.awase-text :where([rend~='double-underline'], [rend~='underline-double']) {
+  text-decoration-line: underline;
+  text-decoration-style: double;
+}
+.awase-text :where([rend~='overline']) {
+  text-decoration-line: overline;
+}
+.awase-text :where([rend~='strikethrough'], [rend~='line-through'], [rend~='strike']) {
+  text-decoration-line: line-through;
+}
+.awase-text :where([rend~='smallcaps'], [rend~='small-caps'], [rend~='sc']) {
+  font-variant-caps: small-caps;
+}
+.awase-text :where([rend~='uppercase'], [rend~='allcaps']) {
+  text-transform: uppercase;
+}
+.awase-text :where([rend~='large'], [rend~='larger']) {
+  font-size: 1.25em;
+}
+.awase-text :where([rend~='small'], [rend~='smaller']) {
+  font-size: 0.85em;
+}
+.awase-text :where([rend~='center'], [rend~='centre'], [rend~='align-center']) {
+  text-align: center;
+}
+.awase-text :where([rend~='right'], [rend~='align-right'], [rend~='flush-right']) {
+  text-align: end;
+}
+.awase-text :where([rend~='left'], [rend~='align-left'], [rend~='flush-left']) {
+  text-align: start;
+}
+.awase-text :where([rend~='indent']) {
+  text-indent: 1em;
+}
+/* 塊・行内・非表示の切り替えは、要素ごとの既定（tei-l の塊など）より優先させるので :is にする */
+.awase-text :is([rend~='block']) {
+  display: block;
+}
+.awase-text :is([rend~='inline']) {
+  display: inline;
+}
+.awase-text :is([rend~='hidden']) {
+  display: none;
+}
+.awase-text :where([rend~='spaced'], [rend~='letterspace'], [rend~='gesperrt']) {
+  letter-spacing: 0.2em;
+}
+.awase-text :where([rend~='red']) {
+  color: #c62828;
+}
+/* 傍点（圏点）。縦書きでは右、横書きでは上に付く */
+.awase-text :where([rend~='emphasis-dot'], [rend~='boten'], [rend~='sesame']) {
+  text-emphasis: sesame;
+}
+.awase-text :where(tei-emph) {
+  font-style: italic;
+}
+.awase-text.is-vertical :where(tei-emph) {
+  font-style: normal;
+  text-emphasis: sesame;
+}
+/* 引用・いわゆる。@rend で書き方が示されていなければ、括弧（言語に合った引用符）を付ける */
+.awase-text :where(tei-q, tei-socalled):not([rend])::before {
+  content: open-quote;
+}
+.awase-text :where(tei-q, tei-socalled):not([rend])::after {
+  content: close-quote;
+}
+.awase-text :where(tei-mentioned) {
+  font-style: italic;
 }
 .awase-text :is(tei-title[level='m'], tei-title[level='j'], tei-foreign, tei-term) {
   font-style: italic;
@@ -175,6 +269,33 @@
 }
 .awase-text tei-add {
   color: var(--ds-primary);
+}
+/* 書き入れの位置（@place）。行の上・下は小さく上付き・下付きに、余白は塊にする */
+.awase-text tei-add:is([place~='above'], [place~='supralinear'], [place~='top']) {
+  vertical-align: super;
+  font-size: 0.75em;
+}
+.awase-text tei-add:is([place~='below'], [place~='infralinear'], [place~='bottom']) {
+  vertical-align: sub;
+  font-size: 0.75em;
+}
+.awase-text tei-add:is([place~='margin'], [place~='margin-left'], [place~='margin-right'], [place~='left'], [place~='right']) {
+  font-size: 0.85em;
+  border-inline-start: 2px solid currentColor;
+  padding-inline-start: 0.25em;
+  margin-inline: 0.25em;
+}
+.awase-text :where(tei-surplus)::before {
+  content: '{';
+}
+.awase-text :where(tei-surplus)::after {
+  content: '}';
+}
+.awase-text :where(tei-damage) {
+  background: color-mix(in srgb, var(--ds-fg-muted) 15%, transparent);
+}
+.awase-text :where(tei-space)::before {
+  content: '\3000';
 }
 .awase-text tei-unclear {
   text-decoration: underline dotted;
@@ -237,6 +358,43 @@
 .awase-text tei-note::after {
   content: '〕';
 }
+/* 余白・頭・脚に書かれた注（@place）。原本では本文の外にあるので、行から外して塊にし、置き場所を札で示す。
+   脚注・後注（foot・end）は、原本でも番号で本文と結ぶ書き方なので、行内のままにする */
+.awase-text tei-note:is([place~='margin'], [place~='margin-left'], [place~='margin-right'], [place~='margin-top'],
+  [place~='margin-bottom'], [place~='left'], [place~='right'], [place~='top'], [place~='bottom'],
+  [place~='head'], [place~='opposite'], [place~='overleaf']) {
+  display: block;
+  margin-block: 0.25em;
+  margin-inline-start: 1em;
+  padding-inline-start: 0.5em;
+  border-inline-start: 3px solid var(--ds-border);
+}
+.awase-text tei-note:is([place~='margin'], [place~='margin-left'], [place~='margin-right'], [place~='margin-top'],
+  [place~='margin-bottom'], [place~='left'], [place~='right'], [place~='top'], [place~='bottom'],
+  [place~='head'], [place~='opposite'], [place~='overleaf'])::before {
+  content: attr(place);
+  display: inline-block;
+  margin-inline-end: 0.5em;
+  padding: 0 0.35em;
+  font-family: var(--ds-font-sans);
+  font-size: 0.85em;
+  border: 1px solid var(--ds-border);
+  border-radius: 0.25em;
+}
+.awase-text tei-note:is([place~='margin'], [place~='margin-left'], [place~='margin-right'], [place~='margin-top'],
+  [place~='margin-bottom'], [place~='left'], [place~='right'], [place~='top'], [place~='bottom'],
+  [place~='head'], [place~='opposite'], [place~='overleaf'])::after {
+  content: none;
+}
+/* 行間に書かれた注（above・below・interlinear）は、小さく上付き・下付きにする */
+.awase-text tei-note:is([place~='above'], [place~='interlinear'], [place~='supralinear']) {
+  vertical-align: super;
+  font-size: 0.65em;
+}
+.awase-text tei-note:is([place~='below'], [place~='infralinear']) {
+  vertical-align: sub;
+  font-size: 0.65em;
+}
 
 /* 人名・地名など（entities ペインと結ぶ） */
 .awase-text :is(tei-persname, tei-placename, tei-orgname, tei-rs, tei-name, tei-date) {
@@ -270,6 +428,19 @@
   display: none;
 }
 
+/* ルビ。TEI 標準の <ruby><rb>…</rb><rt>…</rt></ruby>（TEI P5 4.x 以降） */
+.awase-text tei-ruby {
+  display: ruby;
+}
+/* Chrome は ruby-base を持たず inline として扱うが、ruby の中の行内要素は自動で親字になる */
+.awase-text tei-rb {
+  display: ruby-base;
+}
+.awase-text tei-rt {
+  display: ruby-text;
+  font-size: 0.55em;
+  color: var(--ds-fg-muted);
+}
 /* 青空文庫 TEI の <span type="ruby"><span type="rb">...<span type="rt">... */
 .awase-text tei-span[type='ruby'] {
   display: ruby;

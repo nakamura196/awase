@@ -41,7 +41,8 @@ test('外から読んだ TEI のスクリプトは動かさない', async ({ pag
   const s2 = pane.locator('tei-seg#s2');
   await expect(s2).toBeVisible();
   await expect(s2).not.toHaveAttribute('onclick', /.*/);
-  await expect(s2).not.toHaveAttribute('style', /.*/);
+  // @style は見た目の性質だけを通す。位置を動かす性質と、url() のような値は捨てる
+  await expect(s2).toHaveAttribute('style', 'color: red');
   // javascript: のリンクは作らず、ページ内の参照は作る
   await expect(pane.locator('a[href^="javascript"]')).toHaveCount(0);
   await expect(pane.getByRole('link', { name: '一行目へ' })).toHaveAttribute('href', '#s1');

@@ -2,6 +2,7 @@ import type { MetadataRoute } from 'next';
 import { LOCALES, PUBLIC_PATHS, SITE_URL } from '@/lib/site';
 import { NEWS } from '@/lib/news';
 import { USE_CASES } from '@/lib/usecases';
+import { RECIPES } from '@/lib/cookbook';
 
 export const dynamic = 'force-static';
 
@@ -11,6 +12,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...PUBLIC_PATHS,
     ...NEWS.map((n) => `news/${n.id}/`),
     ...USE_CASES.map((u) => `usecases/${u.id}/`),
+    ...RECIPES.map((r) => `cookbook/${r.id}/`),
   ];
   return LOCALES.flatMap((locale) =>
     paths.map((p) => ({

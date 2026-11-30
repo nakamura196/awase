@@ -103,6 +103,15 @@ const PREPARE = {
     await frame.locator('li[id^="line-"]').nth(2).hover({ timeout: 10000 }).catch(() => {});
     await sleep(1000);
   },
+  // sourceDoc の 2 件は id= で領域を選んだ状態で開く。大きな画像のタイルが揃うのを待つ
+  'seinan-nishikie-source-doc': async (page) => {
+    await page.locator('.awase-text tei-zone[id]').first().waitFor({ timeout: 25000 });
+    await sleep(8000);
+  },
+  'shoen-ezu-source-doc': async (page) => {
+    await page.locator('.awase-text tei-zone[id]').first().waitFor({ timeout: 25000 });
+    await sleep(10000);
+  },
   'dts-koui-genji': async (page) => {
     const members = page.locator('main section:not([data-testid="dts-examples"]) ul li a');
     await members.first().waitFor({ timeout: 25000 });
