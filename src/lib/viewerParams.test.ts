@@ -79,9 +79,9 @@ describe('resolveLegacyRedirect', () => {
     });
   });
 
-  it('tei-tools の ?url=...&xsl=... を xsl へ移す', () => {
+  it('tei-tools の ?url=...&xsl=... を viewer へ移す（表示スタイルはビューアの xsl= で選ぶ）', () => {
     expect(resolveLegacyRedirect('?url=https%3A%2F%2Fe.org%2Fa.xml&xsl=reading', '')).toEqual({
-      path: '/xsl/',
+      path: '/viewer/',
       search: '?url=https%3A%2F%2Fe.org%2Fa.xml&xsl=reading',
     });
   });

@@ -87,7 +87,7 @@ kasane のリポジトリ（c1769bb, 2026-10-19）を写して始める。次は
 | `/[locale]/` | できることの紹介と見本 | — |
 | `/[locale]/viewer/` | 1 つ（または複数）の TEI を、表示モジュールを並べて見る | PTV・tei_viewer・koui・letter・app・aozora_tei の視覚化 |
 | `/[locale]/compare/` | 2 資料を左右に並べ、画像と文字の差を見る | text-comparison |
-| `/[locale]/xsl/` | XSL を選び替えて全画面で見る（SaxonJS、SEF） | tei-tools の view.html |
+| `/[locale]/xsl/` | （2026-11-30 から）同じクエリで viewer へ転送。表示スタイルは viewer の `xsl=` で選ぶ | tei-tools の view.html |
 | `/[locale]/dts/` | DTS のコレクションをたどり、選んだ本文を viewer で開く | dts-viewer |
 
 viewer の表示モジュール（ペイン）: `text`（本文、CETEIcean 風）、`image`（IIIF）、`parallel`（対訳の連動）、

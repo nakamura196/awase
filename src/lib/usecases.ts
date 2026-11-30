@@ -11,7 +11,7 @@ export type Locale = keyof Localized;
 
 /**
  * 「Awase で開く」で開く先。開く画面ごとに、URL に載せられる引数が違うので分けて書く。
- * viewer は統合ビューア、xsl は XSL スタイルシート変換画面、compare は 2 資料比較画面、dts は資料目録画面。
+ * viewer は統合ビューア（XSL などの表示スタイルも xsl= でここで選ぶ）、compare は 2 資料比較画面、dts は資料目録画面。
  */
 export type UseCaseOpen =
   | {
@@ -30,12 +30,6 @@ export type UseCaseOpen =
       id?: string;
       // 読み上げペイン（vrm）が再生する台本 JSON（口形素・感情・動き入り）。/ で始まるサイト内パスも書ける
       json?: string;
-    }
-  | {
-      page: 'xsl';
-      u: string;
-      xsl?: string;
-      panel?: 'entities' | 'map';
     }
   | {
       page: 'compare';
@@ -99,8 +93,6 @@ export function sourcesOf(open: UseCaseOpen): string[] {
   switch (open.page) {
     case 'viewer':
       return typeof open.u === 'string' ? [open.u] : open.u;
-    case 'xsl':
-      return [open.u];
     case 'compare':
       return [open.manifest1, open.manifest2];
     case 'dts':
@@ -120,12 +112,6 @@ export function hrefOf(open: UseCaseOpen): string {
       if (open.id) q.push(`id=${encodeURIComponent(open.id)}`);
       if (open.json) q.push(`json=${encodeURIComponent(open.json)}`);
       return `/viewer?${q.join('&')}`;
-    }
-    case 'xsl': {
-      const q = [`u=${encodeURIComponent(open.u)}`];
-      if (open.xsl) q.push(`xsl=${encodeURIComponent(open.xsl)}`);
-      if (open.panel) q.push(`panel=${open.panel}`);
-      return `/xsl?${q.join('&')}`;
     }
     case 'compare': {
       const q = [`manifest1=${encodeURIComponent(open.manifest1)}`];
@@ -453,11 +439,11 @@ export const USE_CASES: UseCase[] = [
       en: 'Toyo Bunko OCR facsimile view (bidirectional line-and-zone highlighting via XSL)',
     },
     note: {
-      ja: '東洋文庫の tei-tools で作成された、紙面上の座標領域（surface / zone）と行（line）を持つ TEI/XML です。XSL 画面（/xsl）で SaxonJS によりブラウザ内でスタイルシートを適用し、画像の行領域にマウスを乗せると対応する翻刻行が光ります。',
-      en: 'A TEI/XML document with facsimile surface zones and line transcriptions from Toyo Bunko’s tei-tools. Transformed in the browser via SaxonJS on the /xsl screen, hovering over a line region on the page image highlights the corresponding transcribed line.',
+      ja: '東洋文庫の tei-tools で作成された、紙面上の座標領域（surface / zone）と行（line）を持つ TEI/XML です。ビューアの表示スタイルに OCR 影印ビュー（XSL）を選ぶと、SaxonJS によりブラウザ内でスタイルシートを適用し、画像の行領域にマウスを乗せると対応する翻刻行が光ります。',
+      en: 'A TEI/XML document with facsimile surface zones and line transcriptions from Toyo Bunko’s tei-tools. With the OCR facsimile style (XSL) chosen in the viewer, the stylesheet is applied in the browser via SaxonJS; hovering over a line region on the page image highlights the corresponding transcribed line.',
     },
     open: {
-      page: 'xsl',
+      page: 'viewer',
       u: 'https://tei-tools.toyobunko-lab.jp/xml/ocr-sample/tei.xml',
       xsl: 'ocr',
     },
