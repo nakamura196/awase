@@ -535,7 +535,7 @@ function DtsBody({ base, target, tree, intro }: { base: string; target: string |
 
   return (
     <CommonLayout>
-      <PageContainer width="text" className="space-y-6">
+      <PageContainer className="space-y-6">
         <header className="space-y-3">
           <h1 className="text-3xl font-bold text-[var(--ds-fg)] [font-family:var(--ds-font-serif)]">{t('title')}</h1>
           <p className="text-sm sm:text-base text-[var(--ds-fg-muted)]">{t('lead')}</p>

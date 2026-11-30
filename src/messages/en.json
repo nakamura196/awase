@@ -446,5 +446,8 @@
       "surprise": "Surprise",
       "calm": "Calm"
     }
+  },
+  "PageToc": {
+    "title": "On this page"
   }
 }
