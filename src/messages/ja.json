@@ -109,7 +109,15 @@
     "shown": "{count} 件",
     "sortDefault": "おすすめ順",
     "sortNewest": "新しい順",
-    "added": "追加"
+    "added": "追加",
+    "summaryFeatures": "使う機能",
+    "summaryScreen": "開く画面",
+    "screens": {
+      "viewer": "ビューア",
+      "xsl": "表示スタイル",
+      "compare": "比較",
+      "dts": "資料目録"
+    }
   },
   "Placeholder": {
     "comingSoon": "準備中",

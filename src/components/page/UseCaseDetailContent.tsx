@@ -1,11 +1,10 @@
 'use client';
 
 import { useLocale, useTranslations } from 'next-intl';
-import { buttonClass } from '@nakamura196/react-ui';
+import { Block, PageTitle, Summary, TitleBand, buttonClass } from '@nakamura196/react-ui';
 import { Link } from '@/i18n/routing';
 import CommonLayout from '@/components/layout/Common';
 import PageContainer from '@/components/layout/PageContainer';
-import PageHero from '@/components/layout/PageHero';
 import CopyLinkButton from '@/components/page/CopyLinkButton';
 import UseCaseMedia from '@/components/usecases/UseCaseMedia';
 import { newsAboutUseCase } from '@/lib/news';
@@ -26,12 +25,27 @@ export default function UseCaseDetailContent({ id }: { id: string }) {
 
   return (
     <CommonLayout>
-      <PageHero
-        back={<Link href="/usecases">← {t('back')}</Link>}
-        title={u.title[locale]}
-        sub={<span data-testid="usecase-features">{u.features.map((f) => t(`features.${f}`)).join(' · ')}</span>}
-      />
+      {/* Trial of ldas-design-system v0.7.0 (TitleBand / PageTitle / Summary / Block) */}
+      <TitleBand>
+        <PageTitle
+          back={{ href: '/usecases', label: t('back') }}
+          LinkComponent={Link}
+          title={u.title[locale]}
+          meta={<time dateTime={u.added}>{u.added}</time>}
+        />
+      </TitleBand>
       <PageContainer width="text" className="space-y-8">
+        <Summary
+          className="!mt-0"
+          items={[
+            {
+              label: t('summaryFeatures'),
+              value: <span data-testid="usecase-features">{u.features.map((f) => t(`features.${f}`)).join(' · ')}</span>,
+            },
+            { label: t('summaryScreen'), value: t(`screens.${u.open.page}`) },
+          ]}
+        />
+
         <UseCaseMedia useCase={u} locale={locale} />
 
         <p className="leading-relaxed text-[var(--ds-fg)]">{u.note[locale]}</p>
@@ -58,8 +72,7 @@ export default function UseCaseDetailContent({ id }: { id: string }) {
         </div>
 
         {news.length > 0 && (
-          <section className="space-y-2">
-            <h2 className="text-lg font-semibold text-[var(--ds-fg)]">{t('newsHeading')}</h2>
+          <Block title={t('newsHeading')} count={t('shown', { count: news.length })}>
             <ul className="space-y-1 text-sm">
               {news.map((n) => (
                 <li key={n.id}>
@@ -70,11 +83,10 @@ export default function UseCaseDetailContent({ id }: { id: string }) {
                 </li>
               ))}
             </ul>
-          </section>
+          </Block>
         )}
 
-        <section className="space-y-3">
-          <h2 className="text-lg font-semibold text-[var(--ds-fg)]">{t('others')}</h2>
+        <Block title={t('others')} count={t('shown', { count: others.length })}>
           <ul className="grid gap-4 sm:grid-cols-2">
             {others.map((o) => (
               <li key={o.id}>
@@ -93,7 +105,7 @@ export default function UseCaseDetailContent({ id }: { id: string }) {
               </li>
             ))}
           </ul>
-        </section>
+        </Block>
       </PageContainer>
     </CommonLayout>
   );
