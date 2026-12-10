@@ -21,16 +21,16 @@
   "dependencies": {
     "@nakamura196/iiif-viewer": "https://github.com/nakamura196/iiif-kasane/releases/download/iiif-viewer-v0.1.4/nakamura196-iiif-viewer-0.1.4.tgz",
     "@nakamura196/react-ui": "github:nakamura196/react-ui#v0.7.0",
-    "@next/third-parties": "^16.4.6",
-    "@pixiv/three-vrm": "3.5.5",
+    "@next/third-parties": "^16.5.0",
+    "@pixiv/three-vrm": "3.6.1",
     "@react-three/drei": "^10.7.9",
     "@react-three/fiber": "^9.8.2",
     "@tailwindcss/postcss": "^4.3.5",
     "gsap": "^3.15.1",
     "jotai": "^2.20.3",
-    "maplibre-gl": "6.19.0",
-    "next": "^16.4.6",
-    "next-intl": "^4.16.0",
+    "maplibre-gl": "6.20.0",
+    "next": "^16.5.0",
+    "next-intl": "^4.16.3",
     "next-themes": "^0.4.6",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
@@ -38,18 +38,18 @@
     "three-stdlib": "^2.36.1"
   },
   "devDependencies": {
-    "@playwright/test": "1.65.1",
+    "@playwright/test": "1.65.2",
     "@tailwindcss/typography": "^0.5.19",
     "@types/node": "^26.6.11",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "@types/three": "^0.186.0",
     "eslint": "^10",
-    "eslint-config-next": "^16.4.6",
+    "eslint-config-next": "^16.5.0",
     "postcss": "^8.5.34",
     "tailwindcss": "^4.1.18",
     "typescript": "^5.9.3",
-    "vitest": "^5.1.1"
+    "vitest": "^5.1.2"
   },
   "overrides": {
     "postcss": "$postcss",
