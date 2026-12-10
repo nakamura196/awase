@@ -25,7 +25,7 @@ import { useScrollSync } from '@/components/viewer/useScrollSync';
 import { loadSource, TeiLoadError, type LoadError, type ParallelConfig } from '@/lib/tei/load';
 import { summarizeHeader } from '@/lib/tei/header';
 import { elementFacsTargets, facsId, facsTargets, pageBreaks, pageTarget, readFacsimile, textFacsElements, xmlId } from '@/lib/tei/facs';
-import { explicitVertical, getSources, paneShown, togglePane } from '@/lib/viewerParams';
+import { explicitVertical, getSources, OPTIONAL_PANES, paneShown, togglePane } from '@/lib/viewerParams';
 import { detectVertical } from '@/lib/tei/direction';
 import { readApparatus } from '@/lib/tei/apparatus';
 import { entityId, hasEntitiesData, textEntities } from '@/lib/tei/entities';
@@ -696,7 +696,16 @@ function Reader({ sources }: { sources: string[] }) {
   useScrollSync(columns, many && sync);
   // 頁の画像（pb@facs）・異文の一覧・固有表現の一覧・発話・地図・年表。panes を書いたときは、含むものだけ出す
   // 電子読書支援ビュー / 動画閲覧支援ビューは独自に左右の用語カード列を持つため、panes 未指定時は entities を自動展開しない
-  const panes = search.get('panes');
+  // OCR 影印ビュー（xsl=ocr）は、XSL の出力の中に自前の影印と行の相互ハイライトを持つ。
+  // panes を書いていなければビューアの画像ペインは出さず、本文の枠を全幅にする（旧 XSL 画面と同じ見え方）
+  const ocrStyle = xslChoice.kind === 'catalog' && xslChoice.id === 'ocr';
+  const rawPanes = search.get('panes');
+  const panes = rawPanes ?? (ocrStyle ? togglePane(null, 'image') : null);
+  // 既定に戻ると togglePane は null を返すが、OCR ビューの既定は「画像なし」なので、画像を出す指定を明示して残す
+  const togglePanes = (name: Parameters<typeof togglePane>[1]) => {
+    const next = togglePane(panes, name);
+    return next === null && ocrStyle ? ['text', ...OPTIONAL_PANES].join(',') : next;
+  };
   const isSupportStyle = xslParam === 'reading-support' || xslParam === 'video';
   const showImages = paneShown(panes, 'image');
   const showModel = paneShown(panes, 'model');
@@ -760,42 +769,42 @@ function Reader({ sources }: { sources: string[] }) {
           </>
         )}
         {imageColumns.size > 0 && (
-          <Toggle pressed={showImages} onClick={() => updateParams({ panes: togglePane(panes, 'image') })}>
+          <Toggle pressed={showImages} onClick={() => updateParams({ panes: togglePanes('image') })}>
             {t('images')}
           </Toggle>
         )}
         {modelColumns.size > 0 && (
-          <Toggle pressed={showModel} onClick={() => updateParams({ panes: togglePane(panes, 'model') })}>
+          <Toggle pressed={showModel} onClick={() => updateParams({ panes: togglePanes('model') })}>
             {t('model')}
           </Toggle>
         )}
         {apparatusColumns.size > 0 && (
-          <Toggle pressed={showApparatus} onClick={() => updateParams({ panes: togglePane(panes, 'apparatus') })}>
+          <Toggle pressed={showApparatus} onClick={() => updateParams({ panes: togglePanes('apparatus') })}>
             {t('apparatus')}
           </Toggle>
         )}
         {entityColumns.size > 0 && (
-          <Toggle pressed={showEntities} onClick={() => updateParams({ panes: togglePane(panes, 'entities') })}>
+          <Toggle pressed={showEntities} onClick={() => updateParams({ panes: togglePanes('entities') })}>
             {t('entities')}
           </Toggle>
         )}
         {speechColumns.size > 0 && (
-          <Toggle pressed={showSpeech} onClick={() => updateParams({ panes: togglePane(panes, 'speech') })}>
+          <Toggle pressed={showSpeech} onClick={() => updateParams({ panes: togglePanes('speech') })}>
             {t('speech')}
           </Toggle>
         )}
         {vrmColumns.size > 0 && (
-          <Toggle pressed={showVrm} onClick={() => updateParams({ panes: togglePane(panes, 'vrm') })}>
+          <Toggle pressed={showVrm} onClick={() => updateParams({ panes: togglePanes('vrm') })}>
             {t('vrm')}
           </Toggle>
         )}
         {mapColumns.size > 0 && (
-          <Toggle pressed={showMap} onClick={() => updateParams({ panes: togglePane(panes, 'map') })}>
+          <Toggle pressed={showMap} onClick={() => updateParams({ panes: togglePanes('map') })}>
             {t('map')}
           </Toggle>
         )}
         {timelineColumns.size > 0 && (
-          <Toggle pressed={showTimeline} onClick={() => updateParams({ panes: togglePane(panes, 'timeline') })}>
+          <Toggle pressed={showTimeline} onClick={() => updateParams({ panes: togglePanes('timeline') })}>
             {t('timeline')}
           </Toggle>
         )}
@@ -804,7 +813,7 @@ function Reader({ sources }: { sources: string[] }) {
             {t('scrollSync')}
           </Toggle>
         )}
-        <Toggle pressed={showXml} onClick={() => updateParams({ panes: togglePane(panes, 'xml') })}>
+        <Toggle pressed={showXml} onClick={() => updateParams({ panes: togglePanes('xml') })}>
           {t('xml')}
         </Toggle>
         <AddText />

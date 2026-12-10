@@ -3,6 +3,7 @@ import {
   defaultReadingVertical,
   defaultXslId,
   getTeiUrl,
+  injectStyle,
   injectBase,
   parseXslChoice,
   sefLocation,
@@ -254,5 +255,16 @@ describe('ダークの受け渡し', () => {
     expect(enhanced).toContain('大意（現代語訳）');
     expect(enhanced).toContain('margin-top: 2rem; text-indent: -1rem');
     expect(enhanced).toContain('data-parallel-num="0001"');
+  });
+});
+
+describe('injectStyle', () => {
+  it('</head> の直前に style を入れる', () => {
+    expect(injectStyle('<html><head><title>t</title></head><body></body></html>', 'a{b:c}')).toBe(
+      '<html><head><title>t</title><style data-awase-fix>a{b:c}</style></head><body></body></html>',
+    );
+  });
+  it('head が無ければ先頭に入れる', () => {
+    expect(injectStyle('<p>x</p>', 'a{b:c}')).toBe('<style data-awase-fix>a{b:c}</style><p>x</p>');
   });
 });

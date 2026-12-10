@@ -48,10 +48,10 @@ export function isVertical(params: Pick<URLSearchParams, 'get'>): boolean {
 
 /**
  * 旧ビューア形式の URL（トップに ?u= や #/v2?u= が付いたものなど）を、
- * 対応する画面（/viewer/・/compare/・/dts/・/xsl/）のクエリに変換する。
+ * 対応する画面（/viewer/・/compare/・/dts/）のクエリに変換する。
  * 転送不要なら null を返す。
  */
-export function resolveLegacyRedirect(search: string, hash: string): { path: '/viewer/' | '/compare/' | '/dts/' | '/xsl/'; search: string } | null {
+export function resolveLegacyRedirect(search: string, hash: string): { path: '/viewer/' | '/compare/' | '/dts/'; search: string } | null {
   // PTV の /#/v2?u=... や /app/#/v2?u=... のように # の中にクエリがある場合
   const hashClean = hash.replace(/^#/, '');
   const hashQ = hashClean.includes('?') ? hashClean.slice(hashClean.indexOf('?') + 1) : '';
@@ -68,9 +68,9 @@ export function resolveLegacyRedirect(search: string, hash: string): { path: '/v
   if (merged.get('manifest1')?.trim() && merged.get('manifest2')?.trim()) {
     return { path: '/compare/', search: `?${merged.toString()}` };
   }
-  // tei-tools view.html: ?xsl=... と u / url / tei
+  // tei-tools view.html: ?xsl=... と u / url / tei。表示スタイルはビューアの xsl= で選ぶので viewer へ
   if (merged.get('xsl')?.trim() && (merged.get('u')?.trim() || merged.get('url')?.trim() || merged.get('tei')?.trim())) {
-    return { path: '/xsl/', search: `?${merged.toString()}` };
+    return { path: '/viewer/', search: `?${merged.toString()}` };
   }
   // dts-viewer: ?base=...
   if (merged.get('base')?.trim()) {

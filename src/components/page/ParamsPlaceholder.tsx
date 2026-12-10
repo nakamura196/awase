@@ -8,8 +8,8 @@ import PageContainer from '@/components/layout/PageContainer';
 import PageHero from '@/components/layout/PageHero';
 
 interface Props {
-  /** messages の Placeholder.<screen> の名前（compare / xsl / dts） */
-  screen: 'compare' | 'xsl' | 'dts';
+  /** messages の Placeholder.<screen> の名前（compare / dts） */
+  screen: 'compare' | 'dts';
   /** この画面が受け取る予定の URL パラメータ */
   params: readonly string[];
 }

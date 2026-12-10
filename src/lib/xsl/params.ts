@@ -56,6 +56,21 @@ export function injectBase(html: string, baseHref: string): string {
   return tag + html;
 }
 
+/**
+ * XSL の出力に、awase 側の手直しの CSS を足す（XSL 自体は tei-tools と同じものを使うため、ここで補う）。
+ * OCR 影印ビュー（tei-ocr-facsimile）は幅 720px 以下で頁を縦積みにするが、影印の列に flex: 1 1 50% が残るので、
+ * 高さの決まらない縦の並びの中で列の高さが中身（絶対配置の画像だけ = 0）に潰れ、画像が見えなくなる。
+ * 列の伸び縮みを止め、70vh の高さを効かせる。ビューアでは本文の枠が狭いので、PC でもこの幅になる
+ */
+export const FRAME_FIX_CSS = '@media (max-width: 720px) { .page-grid > .facsimile-col { flex: none; } }';
+
+export function injectStyle(html: string, css: string): string {
+  const tag = `<style data-awase-fix>${css}</style>`;
+  const close = /<\/head>/i.exec(html);
+  if (close) return html.slice(0, close.index) + tag + html.slice(close.index);
+  return tag + html;
+}
+
 /** 出力の <html> に dark を付ける（または外す）。awase のダークに合わせて theme.css の .dark を効かせる */
 export function setDarkClass(html: string, dark: boolean): string {
   return setFrameHtmlAttrs(html, { dark });
