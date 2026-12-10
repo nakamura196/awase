@@ -109,7 +109,15 @@
     "shown": "{count, plural, one {# item} other {# items}}",
     "sortDefault": "Recommended",
     "sortNewest": "Newest first",
-    "added": "Added"
+    "added": "Added",
+    "summaryFeatures": "Features",
+    "summaryScreen": "Opens in",
+    "screens": {
+      "viewer": "Viewer",
+      "xsl": "Style Views",
+      "compare": "Compare",
+      "dts": "Catalog"
+    }
   },
   "Placeholder": {
     "comingSoon": "Coming soon",
